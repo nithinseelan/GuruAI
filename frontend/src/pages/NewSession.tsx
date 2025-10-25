@@ -60,43 +60,7 @@ const NewSession = () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return;
 
-      // Create a mock completed session with AI feedback
-      const mockFeedback = {
-        overall_score: Math.floor(Math.random() * 30) + 70, // 70-100
-        clarity_score: Math.floor(Math.random() * 30) + 70,
-        engagement_score: Math.floor(Math.random() * 30) + 70,
-        pacing_score: Math.floor(Math.random() * 30) + 70,
-        structure_score: Math.floor(Math.random() * 30) + 70,
-        feedback_positive: [
-          "Clear explanation of key concepts",
-          "Good use of examples to illustrate points",
-          "Maintained steady pacing throughout",
-          "Effective use of vocal variety",
-        ],
-        feedback_improve: [
-          "Could incorporate more student engagement questions",
-          "Consider adding visual aids for complex topics",
-          "Try to make more eye contact with the camera",
-        ],
-        student_questions: [
-          {
-            question: "Can you explain the concept again in simpler terms?",
-            teacher_answer: "Let me break that down step by step...",
-            ai_review: "Good clarification, provided concrete examples",
-          },
-          {
-            question: "How does this relate to real-world applications?",
-            teacher_answer: "Great question! In real life, you might see this when...",
-            ai_review: "Excellent connection to practical use cases",
-          },
-          {
-            question: "What should I focus on for the test?",
-            teacher_answer: "The main concepts to remember are...",
-            ai_review: "Clear guidance, helped prioritize study topics",
-          },
-        ],
-      };
-
+      // Create a new draft session
       const { data, error } = await supabase
         .from("sessions")
         .insert([
@@ -104,8 +68,7 @@ const NewSession = () => {
             user_id: session.user.id,
             title: formData.title,
             class_id: formData.class_id || null,
-            status: "completed",
-            ...mockFeedback,
+            status: "draft",
           },
         ])
         .select()
@@ -113,8 +76,8 @@ const NewSession = () => {
 
       if (error) throw error;
 
-      toast.success("Practice session created!");
-      navigate(`/results/${data.id}`);
+      toast.success("Session created! Starting practice room...");
+      navigate(`/session/${data.id}`);
     } catch (error: any) {
       toast.error(error.message || "Failed to create session");
     } finally {
