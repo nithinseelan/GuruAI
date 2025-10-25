@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
-import { GraduationCap, Brain, Target, TrendingUp, Video, MessageSquare, BarChart3, Sparkles, ArrowRight, CheckCircle2, Award, Zap, Star } from "lucide-react";
+import { GraduationCap, Brain, Target, TrendingUp, Video, MessageSquare, BarChart3, Sparkles, ArrowRight, CheckCircle2, Award, Zap, Star, Upload, Play, LineChart, Trophy } from "lucide-react";
 import heroImage from "@/assets/hero-image.jpg";
 import { motion, useScroll, useTransform } from "framer-motion";
 import FloatingHeader from "@/components/FloatingHeader";
@@ -335,6 +335,186 @@ const Landing = () => {
               </motion.div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* How It Works Section */}
+      <section className="py-32 relative bg-gradient-subtle">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.7 }}
+            className="text-center mb-20"
+          >
+            <motion.div 
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-primary/10 to-accent/10 border border-primary/20 mb-6 backdrop-blur-sm"
+              whileHover={{ scale: 1.05 }}
+            >
+              <Target className="w-4 h-4 text-primary" />
+              <span className="text-sm font-semibold text-primary">Simple Process</span>
+            </motion.div>
+            <h2 className="text-5xl md:text-6xl font-display font-bold mb-6 tracking-tight">
+              How It{" "}
+              <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+                Works
+              </span>
+            </h2>
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto font-medium">
+              From upload to mastery in four simple steps
+            </p>
+          </motion.div>
+
+          <div className="max-w-6xl mx-auto">
+            <div className="grid md:grid-cols-4 gap-8">
+              {[
+                {
+                  step: "01",
+                  icon: Upload,
+                  title: "Upload Content",
+                  description: "Share your lesson plan or teaching material",
+                  gradient: "from-blue-500 to-cyan-500"
+                },
+                {
+                  step: "02",
+                  icon: Play,
+                  title: "Practice Teaching",
+                  description: "Deliver your lesson to our AI student",
+                  gradient: "from-purple-500 to-pink-500"
+                },
+                {
+                  step: "03",
+                  icon: LineChart,
+                  title: "Get Feedback",
+                  description: "Receive detailed AI analysis instantly",
+                  gradient: "from-green-500 to-emerald-500"
+                },
+                {
+                  step: "04",
+                  icon: Trophy,
+                  title: "Improve & Grow",
+                  description: "Track progress and level up your skills",
+                  gradient: "from-orange-500 to-red-500"
+                }
+              ].map((item, index) => (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, y: 50 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-50px" }}
+                  transition={{ duration: 0.6, delay: index * 0.15 }}
+                  className="relative"
+                >
+                  {/* Connection line */}
+                  {index < 3 && (
+                    <motion.div
+                      initial={{ scaleX: 0 }}
+                      whileInView={{ scaleX: 1 }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 0.8, delay: index * 0.15 + 0.3 }}
+                      className="hidden md:block absolute top-16 left-[60%] w-[80%] h-[2px] bg-gradient-to-r from-primary/30 to-accent/30 origin-left"
+                    />
+                  )}
+                  
+                  <motion.div
+                    whileHover={{ y: -10, scale: 1.05 }}
+                    transition={{ duration: 0.3 }}
+                    className="relative z-10"
+                  >
+                    <div className="text-center">
+                      {/* Step number */}
+                      <motion.div
+                        className="inline-block mb-6"
+                        whileHover={{ rotate: 360 }}
+                        transition={{ duration: 0.6 }}
+                      >
+                        <div className={`w-32 h-32 rounded-3xl bg-gradient-to-br ${item.gradient} flex items-center justify-center shadow-elegant relative`}>
+                          <item.icon className="w-12 h-12 text-white relative z-10" />
+                          <div className="absolute top-2 right-2 bg-white/20 backdrop-blur-sm rounded-full px-3 py-1">
+                            <span className="text-xs font-bold text-white">{item.step}</span>
+                          </div>
+                        </div>
+                      </motion.div>
+                      
+                      <h3 className="text-2xl font-display font-bold mb-3">
+                        {item.title}
+                      </h3>
+                      <p className="text-muted-foreground leading-relaxed">
+                        {item.description}
+                      </p>
+                    </div>
+                  </motion.div>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Stats Section */}
+      <section className="py-32 relative overflow-hidden">
+        <motion.div
+          className="absolute inset-0 opacity-5"
+          animate={{
+            backgroundPosition: ["0% 0%", "100% 100%"],
+          }}
+          transition={{
+            duration: 20,
+            repeat: Infinity,
+            repeatType: "reverse"
+          }}
+          style={{
+            backgroundImage: "radial-gradient(circle, hsl(var(--primary)) 1px, transparent 1px)",
+            backgroundSize: "50px 50px"
+          }}
+        />
+        
+        <div className="container mx-auto px-6 relative">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.7 }}
+            className="max-w-6xl mx-auto"
+          >
+            <div className="grid md:grid-cols-4 gap-8">
+              {[
+                { value: "10K+", label: "Active Teachers", icon: GraduationCap },
+                { value: "500K+", label: "Practice Sessions", icon: Video },
+                { value: "95%", label: "Satisfaction Rate", icon: Award },
+                { value: "4.9/5", label: "Average Rating", icon: Star }
+              ].map((stat, index) => (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5, delay: index * 0.1 }}
+                >
+                  <motion.div
+                    whileHover={{ y: -8, scale: 1.05 }}
+                    transition={{ duration: 0.3 }}
+                    className="text-center p-8 rounded-2xl bg-gradient-card border border-border/50 shadow-lg hover:shadow-elegant group"
+                  >
+                    <motion.div
+                      whileHover={{ rotate: 360 }}
+                      transition={{ duration: 0.6 }}
+                      className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-primary mb-6 shadow-lg"
+                    >
+                      <stat.icon className="w-8 h-8 text-white" />
+                    </motion.div>
+                    <div className="text-5xl font-display font-bold mb-3 bg-gradient-to-br from-primary to-accent bg-clip-text text-transparent">
+                      {stat.value}
+                    </div>
+                    <div className="text-muted-foreground font-medium">
+                      {stat.label}
+                    </div>
+                  </motion.div>
+                </motion.div>
+              ))}
+            </div>
+          </motion.div>
         </div>
       </section>
 
