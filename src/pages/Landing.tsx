@@ -3,6 +3,10 @@ import { Card } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
 import { GraduationCap, Brain, Target, TrendingUp, Video, MessageSquare, BarChart3, Sparkles, ArrowRight, CheckCircle2, Award, Zap, Star, Upload, Play, LineChart, Trophy } from "lucide-react";
 import heroImage from "@/assets/hero-image.jpg";
+import flowStep1 from "@/assets/flow-step-1.jpg";
+import flowStep2 from "@/assets/flow-step-2.jpg";
+import flowStep3 from "@/assets/flow-step-3.jpg";
+import flowStep4 from "@/assets/flow-step-4.jpg";
 import { motion, useScroll, useTransform } from "framer-motion";
 import FloatingHeader from "@/components/FloatingHeader";
 import { useRef } from "react";
@@ -338,15 +342,15 @@ const Landing = () => {
         </div>
       </section>
 
-      {/* How It Works Section */}
-      <section className="py-32 relative bg-gradient-subtle">
+      {/* How It Works Section - Vertical Flow */}
+      <section className="py-32 relative bg-gradient-subtle overflow-hidden">
         <div className="container mx-auto px-6">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-100px" }}
             transition={{ duration: 0.7 }}
-            className="text-center mb-20"
+            className="text-center mb-24"
           >
             <motion.div 
               className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-primary/10 to-accent/10 border border-primary/20 mb-6 backdrop-blur-sm"
@@ -366,89 +370,260 @@ const Landing = () => {
             </p>
           </motion.div>
 
-          <div className="max-w-6xl mx-auto">
-            <div className="grid md:grid-cols-4 gap-8">
-              {[
-                {
-                  step: "01",
-                  icon: Upload,
-                  title: "Upload Content",
-                  description: "Share your lesson plan or teaching material",
-                  gradient: "from-blue-500 to-cyan-500"
-                },
-                {
-                  step: "02",
-                  icon: Play,
-                  title: "Practice Teaching",
-                  description: "Deliver your lesson to our AI student",
-                  gradient: "from-purple-500 to-pink-500"
-                },
-                {
-                  step: "03",
-                  icon: LineChart,
-                  title: "Get Feedback",
-                  description: "Receive detailed AI analysis instantly",
-                  gradient: "from-green-500 to-emerald-500"
-                },
-                {
-                  step: "04",
-                  icon: Trophy,
-                  title: "Improve & Grow",
-                  description: "Track progress and level up your skills",
-                  gradient: "from-orange-500 to-red-500"
-                }
-              ].map((item, index) => (
+          {/* Vertical Flow Steps */}
+          <div className="max-w-6xl mx-auto space-y-32">
+            {[
+              {
+                step: "01",
+                icon: Upload,
+                title: "Upload Content",
+                description: "Share your lesson plan, slides, or teaching material with our platform. Our AI instantly processes your content to understand your teaching objectives.",
+                gradient: "from-blue-500 to-cyan-500",
+                image: flowStep1,
+                align: "left"
+              },
+              {
+                step: "02",
+                icon: Play,
+                title: "Practice Teaching",
+                description: "Deliver your lesson to our AI-powered virtual student. Get real-time responses and questions just like a real classroom experience.",
+                gradient: "from-purple-500 to-pink-500",
+                image: flowStep2,
+                align: "right"
+              },
+              {
+                step: "03",
+                icon: LineChart,
+                title: "Get Feedback",
+                description: "Receive comprehensive AI analysis of your delivery, pacing, clarity, and engagement. See exactly where you excel and where to improve.",
+                gradient: "from-green-500 to-emerald-500",
+                image: flowStep3,
+                align: "left"
+              },
+              {
+                step: "04",
+                icon: Trophy,
+                title: "Improve & Grow",
+                description: "Track your progress over time with detailed analytics. Watch your teaching skills improve session after session with measurable results.",
+                gradient: "from-orange-500 to-red-500",
+                image: flowStep4,
+                align: "right"
+              }
+            ].map((item, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 100 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-100px" }}
+                transition={{ duration: 0.8, delay: 0.2 }}
+                className={`flex flex-col ${item.align === 'right' ? 'md:flex-row-reverse' : 'md:flex-row'} gap-12 items-center relative`}
+              >
+                {/* Step Number Badge */}
                 <motion.div
-                  key={index}
-                  initial={{ opacity: 0, y: 50 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-50px" }}
-                  transition={{ duration: 0.6, delay: index * 0.15 }}
-                  className="relative"
+                  className="absolute -left-8 top-1/2 -translate-y-1/2 hidden lg:block"
+                  initial={{ scale: 0 }}
+                  whileInView={{ scale: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.4, type: "spring" }}
                 >
-                  {/* Connection line */}
-                  {index < 3 && (
-                    <motion.div
-                      initial={{ scaleX: 0 }}
-                      whileInView={{ scaleX: 1 }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.8, delay: index * 0.15 + 0.3 }}
-                      className="hidden md:block absolute top-16 left-[60%] w-[80%] h-[2px] bg-gradient-to-r from-primary/30 to-accent/30 origin-left"
-                    />
-                  )}
+                  <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${item.gradient} flex items-center justify-center shadow-elegant`}>
+                    <span className="text-2xl font-display font-bold text-white">{item.step}</span>
+                  </div>
+                </motion.div>
+
+                {/* Content */}
+                <motion.div 
+                  className="flex-1"
+                  whileHover={{ x: item.align === 'left' ? 10 : -10 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  <motion.div
+                    className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${item.gradient} flex items-center justify-center mb-6 shadow-lg md:hidden`}
+                    whileHover={{ rotate: 360 }}
+                    transition={{ duration: 0.6 }}
+                  >
+                    <item.icon className="w-8 h-8 text-white" />
+                  </motion.div>
                   
                   <motion.div
-                    whileHover={{ y: -10, scale: 1.05 }}
-                    transition={{ duration: 0.3 }}
-                    className="relative z-10"
+                    className={`hidden md:flex w-20 h-20 rounded-3xl bg-gradient-to-br ${item.gradient} items-center justify-center mb-8 shadow-elegant`}
+                    whileHover={{ rotate: 360, scale: 1.1 }}
+                    transition={{ duration: 0.6 }}
                   >
-                    <div className="text-center">
-                      {/* Step number */}
-                      <motion.div
-                        className="inline-block mb-6"
-                        whileHover={{ rotate: 360 }}
-                        transition={{ duration: 0.6 }}
-                      >
-                        <div className={`w-32 h-32 rounded-3xl bg-gradient-to-br ${item.gradient} flex items-center justify-center shadow-elegant relative`}>
-                          <item.icon className="w-12 h-12 text-white relative z-10" />
-                          <div className="absolute top-2 right-2 bg-white/20 backdrop-blur-sm rounded-full px-3 py-1">
-                            <span className="text-xs font-bold text-white">{item.step}</span>
-                          </div>
-                        </div>
-                      </motion.div>
-                      
-                      <h3 className="text-2xl font-display font-bold mb-3">
-                        {item.title}
-                      </h3>
-                      <p className="text-muted-foreground leading-relaxed">
-                        {item.description}
-                      </p>
-                    </div>
+                    <item.icon className="w-10 h-10 text-white" />
+                  </motion.div>
+
+                  <h3 className="text-4xl md:text-5xl font-display font-bold mb-4 tracking-tight">
+                    {item.title}
+                  </h3>
+                  <p className="text-lg md:text-xl text-muted-foreground leading-relaxed max-w-xl">
+                    {item.description}
+                  </p>
+                </motion.div>
+
+                {/* Image */}
+                <motion.div 
+                  className="flex-1"
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.8, delay: 0.3 }}
+                >
+                  <motion.div
+                    whileHover={{ scale: 1.05, rotate: item.align === 'left' ? 2 : -2 }}
+                    transition={{ duration: 0.3 }}
+                    className="relative rounded-2xl overflow-hidden shadow-2xl border border-border/50"
+                  >
+                    <div className={`absolute inset-0 bg-gradient-to-br ${item.gradient} opacity-20`} />
+                    <img 
+                      src={item.image} 
+                      alt={item.title}
+                      className="w-full h-auto relative z-10"
+                    />
                   </motion.div>
                 </motion.div>
-              ))}
-            </div>
+              </motion.div>
+            ))}
           </div>
+        </div>
+
+        {/* Connecting Line */}
+        <div className="absolute left-1/2 top-0 bottom-0 w-[2px] bg-gradient-to-b from-primary/20 via-accent/20 to-primary/20 hidden lg:block" />
+      </section>
+
+      {/* Dashboard Preview Section */}
+      <section className="py-32 relative overflow-hidden">
+        <motion.div
+          className="absolute inset-0 opacity-5"
+          animate={{
+            backgroundPosition: ["0% 0%", "100% 100%"],
+          }}
+          transition={{
+            duration: 20,
+            repeat: Infinity,
+            repeatType: "reverse"
+          }}
+          style={{
+            backgroundImage: "radial-gradient(circle, hsl(var(--primary)) 1px, transparent 1px)",
+            backgroundSize: "50px 50px"
+          }}
+        />
+
+        <div className="container mx-auto px-6 relative">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.7 }}
+            className="text-center mb-20"
+          >
+            <motion.div 
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-primary/10 to-accent/10 border border-primary/20 mb-6 backdrop-blur-sm"
+              whileHover={{ scale: 1.05 }}
+            >
+              <BarChart3 className="w-4 h-4 text-primary" />
+              <span className="text-sm font-semibold text-primary">Powerful Dashboard</span>
+            </motion.div>
+            <h2 className="text-5xl md:text-6xl font-display font-bold mb-6 tracking-tight">
+              Your Teaching{" "}
+              <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+                Command Center
+              </span>
+            </h2>
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto font-medium">
+              Everything you need to track, analyze, and improve your teaching in one beautiful interface
+            </p>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 50 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8 }}
+            className="max-w-7xl mx-auto"
+          >
+            <Card className="p-8 md:p-12 bg-gradient-card border-border/50 shadow-2xl relative overflow-hidden">
+              {/* Gradient overlay */}
+              <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5" />
+              
+              <div className="relative z-10">
+                <div className="grid md:grid-cols-3 gap-8 mb-12">
+                  {[
+                    {
+                      icon: Video,
+                      title: "Practice Sessions",
+                      description: "Record and review all your practice sessions"
+                    },
+                    {
+                      icon: Brain,
+                      title: "AI Insights",
+                      description: "Get personalized recommendations to improve"
+                    },
+                    {
+                      icon: TrendingUp,
+                      title: "Progress Tracking",
+                      description: "See your growth with detailed analytics"
+                    }
+                  ].map((feature, index) => (
+                    <motion.div
+                      key={index}
+                      initial={{ opacity: 0, y: 20 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ delay: index * 0.1 }}
+                      className="text-center"
+                    >
+                      <motion.div
+                        whileHover={{ scale: 1.1, rotate: 360 }}
+                        transition={{ duration: 0.6 }}
+                        className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-primary mb-4 shadow-lg"
+                      >
+                        <feature.icon className="w-8 h-8 text-white" />
+                      </motion.div>
+                      <h3 className="text-xl font-display font-bold mb-2">
+                        {feature.title}
+                      </h3>
+                      <p className="text-muted-foreground">
+                        {feature.description}
+                      </p>
+                    </motion.div>
+                  ))}
+                </div>
+
+                <motion.div
+                  whileHover={{ scale: 1.02 }}
+                  transition={{ duration: 0.3 }}
+                  className="rounded-xl overflow-hidden shadow-elegant border border-border/50"
+                >
+                  <div className="aspect-video bg-gradient-to-br from-primary/10 to-accent/10 flex items-center justify-center">
+                    <div className="text-center p-8">
+                      <motion.div
+                        animate={{ rotate: 360 }}
+                        transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+                        className="inline-block mb-6"
+                      >
+                        <GraduationCap className="w-24 h-24 text-primary/40" />
+                      </motion.div>
+                      <h3 className="text-3xl font-display font-bold mb-4">
+                        Experience the Dashboard
+                      </h3>
+                      <p className="text-lg text-muted-foreground mb-6 max-w-md mx-auto">
+                        Sign up to access your personalized teaching dashboard and start your journey to excellence
+                      </p>
+                      <Button
+                        size="lg"
+                        onClick={() => navigate("/auth")}
+                        className="font-semibold rounded-full"
+                      >
+                        Get Started Free
+                        <ArrowRight className="ml-2 w-5 h-5" />
+                      </Button>
+                    </div>
+                  </div>
+                </motion.div>
+              </div>
+            </Card>
+          </motion.div>
         </div>
       </section>
 
