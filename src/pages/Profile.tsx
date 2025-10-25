@@ -7,6 +7,8 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { ArrowLeft, User } from "lucide-react";
+import FloatingHeader from "@/components/FloatingHeader";
+import { motion } from "framer-motion";
 
 const Profile = () => {
   const navigate = useNavigate();
@@ -91,27 +93,30 @@ const Profile = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b bg-card/50 backdrop-blur sticky top-0 z-10">
-        <div className="container mx-auto px-6 py-4">
-          <div className="flex items-center gap-4">
-            <Button variant="ghost" size="sm" onClick={() => navigate("/dashboard")}>
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back
-            </Button>
-            <div>
-              <h1 className="text-2xl font-bold bg-gradient-primary bg-clip-text text-transparent">
-                My Profile
-              </h1>
-              <p className="text-sm text-muted-foreground">Manage your account information</p>
-            </div>
+    <div className="min-h-screen bg-background pb-12">
+      <FloatingHeader>
+        <div className="flex items-center gap-4">
+          <Button variant="ghost" size="sm" onClick={() => navigate("/dashboard")} className="rounded-full">
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back
+          </Button>
+          <div>
+            <h1 className="text-lg font-bold bg-gradient-primary bg-clip-text text-transparent">
+              My Profile
+            </h1>
+            <p className="text-xs text-muted-foreground">Manage your account information</p>
           </div>
         </div>
-      </header>
+      </FloatingHeader>
 
-      <main className="container mx-auto px-6 py-12">
+      <main className="container mx-auto px-6 py-8 mt-8">
         <div className="max-w-2xl mx-auto">
-          <Card className="shadow-medium">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+          >
+            <Card className="shadow-medium">
             <CardHeader>
               <div className="flex items-center gap-4">
                 <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
@@ -184,9 +189,10 @@ const Profile = () => {
                     {isLoading ? "Saving..." : "Save Changes"}
                   </Button>
                 </div>
-              </form>
-            </CardContent>
-          </Card>
+                </form>
+              </CardContent>
+            </Card>
+          </motion.div>
         </div>
       </main>
     </div>
