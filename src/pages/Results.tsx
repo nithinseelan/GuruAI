@@ -7,6 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { ArrowLeft, TrendingUp, CheckCircle2, AlertCircle, MessageSquare } from "lucide-react";
+import FloatingHeader from "@/components/FloatingHeader";
+import { motion } from "framer-motion";
 
 interface SessionData {
   id: string;
@@ -78,42 +80,51 @@ const Results = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b bg-card/50 backdrop-blur sticky top-0 z-10">
-        <div className="container mx-auto px-6 py-4">
-          <div className="flex items-center gap-4">
-            <Button variant="ghost" size="sm" onClick={() => navigate("/dashboard")}>
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to Dashboard
-            </Button>
-            <div>
-              <h1 className="text-2xl font-bold bg-gradient-primary bg-clip-text text-transparent">
-                Session Results
-              </h1>
-              <p className="text-sm text-muted-foreground">
-                {new Date(session.created_at).toLocaleDateString("en-US", {
-                  year: "numeric",
-                  month: "long",
-                  day: "numeric",
-                })}
-              </p>
-            </div>
+    <div className="min-h-screen bg-background pb-12">
+      <FloatingHeader>
+        <div className="flex items-center gap-4">
+          <Button variant="ghost" size="sm" onClick={() => navigate("/dashboard")} className="rounded-full">
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back
+          </Button>
+          <div>
+            <h1 className="text-lg font-bold bg-gradient-primary bg-clip-text text-transparent">
+              Session Results
+            </h1>
+            <p className="text-xs text-muted-foreground">
+              {new Date(session.created_at).toLocaleDateString("en-US", {
+                year: "numeric",
+                month: "long",
+                day: "numeric",
+              })}
+            </p>
           </div>
         </div>
-      </header>
+      </FloatingHeader>
 
-      <main className="container mx-auto px-6 py-12">
+      <main className="container mx-auto px-6 py-8 mt-8">
         <div className="max-w-5xl mx-auto space-y-8">
-          {/* Session Title */}
-          <Card className="shadow-medium bg-gradient-card">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4 }}
+          >
+            {/* Session Title */}
+            <Card className="shadow-medium bg-gradient-card">
             <CardHeader>
               <CardTitle className="text-3xl">{session.title}</CardTitle>
               <CardDescription className="text-base">AI Analysis Complete</CardDescription>
             </CardHeader>
           </Card>
+          </motion.div>
 
-          {/* Overall Score */}
-          <Card className="shadow-medium">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+          >
+            {/* Overall Score */}
+            <Card className="shadow-medium">
             <CardHeader className="text-center">
               <div className="flex justify-center mb-4">
                 <div className="w-32 h-32 rounded-full bg-gradient-primary flex items-center justify-center shadow-soft">
@@ -126,9 +137,12 @@ const Results = () => {
               </CardDescription>
             </CardHeader>
           </Card>
+          </motion.div>
 
-          {/* Detailed Scores */}
-          <Card className="shadow-card">
+          {/* All remaining cards with stagger animation */}
+          {[
+            { key: "scores", content: (
+              <Card className="shadow-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <TrendingUp className="w-5 h-5 text-primary" />
@@ -145,11 +159,11 @@ const Results = () => {
                   <Progress value={score.value} className="h-2" />
                 </div>
               ))}
-            </CardContent>
-          </Card>
-
-          {/* Positive Feedback */}
-          <Card className="shadow-card border-primary/20">
+                </CardContent>
+              </Card>
+            )},
+            { key: "positive", content: (
+              <Card className="shadow-card border-primary/20">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-primary">
                 <CheckCircle2 className="w-5 h-5" />
@@ -165,11 +179,11 @@ const Results = () => {
                   </li>
                 ))}
               </ul>
-            </CardContent>
-          </Card>
-
-          {/* Areas for Improvement */}
-          <Card className="shadow-card border-secondary/20">
+                </CardContent>
+              </Card>
+            )},
+            { key: "improve", content: (
+              <Card className="shadow-card border-secondary/20">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-secondary-foreground">
                 <AlertCircle className="w-5 h-5 text-secondary" />
@@ -185,12 +199,28 @@ const Results = () => {
                   </li>
                 ))}
               </ul>
-            </CardContent>
-          </Card>
+                </CardContent>
+              </Card>
+            )},
+          ].map((item, index) => (
+            <motion.div
+              key={item.key}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.3 + index * 0.1 }}
+            >
+              {item.content}
+            </motion.div>
+          ))}
 
           {/* Student Q&A */}
           {session.student_questions && session.student_questions.length > 0 && (
-            <Card className="shadow-card">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.6 }}
+            >
+              <Card className="shadow-card">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <MessageSquare className="w-5 h-5 text-accent" />
@@ -221,12 +251,18 @@ const Results = () => {
                     </div>
                   </div>
                 ))}
-              </CardContent>
-            </Card>
+                </CardContent>
+              </Card>
+            </motion.div>
           )}
 
-          {/* Action Buttons */}
-          <div className="flex gap-4">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.4, delay: 0.8 }}
+          >
+            {/* Action Buttons */}
+            <div className="flex gap-4">
             <Button
               variant="outline"
               className="flex-1"
@@ -237,10 +273,11 @@ const Results = () => {
             <Button
               className="flex-1"
               onClick={() => navigate("/dashboard")}
-            >
-              Back to Dashboard
-            </Button>
-          </div>
+              >
+                Back to Dashboard
+              </Button>
+            </div>
+          </motion.div>
         </div>
       </main>
     </div>

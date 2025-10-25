@@ -9,6 +9,8 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Plus, Pencil, Trash2, ArrowLeft, BookOpen } from "lucide-react";
+import FloatingHeader from "@/components/FloatingHeader";
+import { motion } from "framer-motion";
 
 interface Class {
   id: string;
@@ -127,33 +129,33 @@ const Classes = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b bg-card/50 backdrop-blur sticky top-0 z-10">
-        <div className="container mx-auto px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => navigate("/dashboard")}
-              >
-                <ArrowLeft className="w-4 h-4 mr-2" />
-                Back
-              </Button>
-              <div>
-                <h1 className="text-2xl font-bold bg-gradient-primary bg-clip-text text-transparent">
-                  My Classes
-                </h1>
-                <p className="text-sm text-muted-foreground">Manage your teaching classes</p>
-              </div>
+    <div className="min-h-screen bg-background pb-12">
+      <FloatingHeader>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => navigate("/dashboard")}
+              className="rounded-full"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Back
+            </Button>
+            <div>
+              <h1 className="text-lg font-bold bg-gradient-primary bg-clip-text text-transparent">
+                My Classes
+              </h1>
+              <p className="text-xs text-muted-foreground">Manage your teaching classes</p>
             </div>
-            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-              <DialogTrigger asChild>
-                <Button onClick={() => handleDialogClose()}>
-                  <Plus className="w-4 h-4 mr-2" />
-                  Add Class
-                </Button>
-              </DialogTrigger>
+          </div>
+          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+            <DialogTrigger asChild>
+              <Button onClick={() => handleDialogClose()} className="rounded-full">
+                <Plus className="w-4 h-4 mr-2" />
+                Add Class
+              </Button>
+            </DialogTrigger>
               <DialogContent>
                 <DialogHeader>
                   <DialogTitle>{editingClass ? "Edit Class" : "Add New Class"}</DialogTitle>
@@ -211,12 +213,11 @@ const Classes = () => {
                   </div>
                 </form>
               </DialogContent>
-            </Dialog>
-          </div>
+          </Dialog>
         </div>
-      </header>
+      </FloatingHeader>
 
-      <main className="container mx-auto px-6 py-12">
+      <main className="container mx-auto px-6 py-8 mt-8">
         {isLoading ? (
           <div className="text-center py-12 text-muted-foreground">Loading classes...</div>
         ) : classes.length === 0 ? (
@@ -237,8 +238,14 @@ const Classes = () => {
           </Card>
         ) : (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {classes.map((classItem) => (
-              <Card key={classItem.id} className="shadow-card hover:shadow-soft transition-all">
+            {classes.map((classItem, index) => (
+              <motion.div
+                key={classItem.id}
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.3, delay: index * 0.1 }}
+              >
+                <Card className="shadow-card hover:shadow-soft transition-all">
                 <CardHeader>
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
@@ -281,6 +288,7 @@ const Classes = () => {
                   </div>
                 </CardContent>
               </Card>
+              </motion.div>
             ))}
           </div>
         )}

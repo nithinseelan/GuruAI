@@ -8,6 +8,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { ArrowLeft, Play } from "lucide-react";
+import FloatingHeader from "@/components/FloatingHeader";
+import { motion } from "framer-motion";
 
 interface Class {
   id: string;
@@ -121,27 +123,30 @@ const NewSession = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b bg-card/50 backdrop-blur sticky top-0 z-10">
-        <div className="container mx-auto px-6 py-4">
-          <div className="flex items-center gap-4">
-            <Button variant="ghost" size="sm" onClick={() => navigate("/dashboard")}>
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back
-            </Button>
-            <div>
-              <h1 className="text-2xl font-bold bg-gradient-primary bg-clip-text text-transparent">
-                New Practice Session
-              </h1>
-              <p className="text-sm text-muted-foreground">Set up your lecture practice</p>
-            </div>
+    <div className="min-h-screen bg-background pb-12">
+      <FloatingHeader>
+        <div className="flex items-center gap-4">
+          <Button variant="ghost" size="sm" onClick={() => navigate("/dashboard")} className="rounded-full">
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back
+          </Button>
+          <div>
+            <h1 className="text-lg font-bold bg-gradient-primary bg-clip-text text-transparent">
+              New Practice Session
+            </h1>
+            <p className="text-xs text-muted-foreground">Set up your lecture practice</p>
           </div>
         </div>
-      </header>
+      </FloatingHeader>
 
-      <main className="container mx-auto px-6 py-12">
+      <main className="container mx-auto px-6 py-8 mt-8">
         <div className="max-w-2xl mx-auto">
-          <Card className="shadow-medium">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+          >
+            <Card className="shadow-medium">
             <CardHeader>
               <CardTitle>Session Details</CardTitle>
               <CardDescription>
@@ -242,8 +247,14 @@ const NewSession = () => {
               </form>
             </CardContent>
           </Card>
+          </motion.div>
 
-          <Card className="mt-6 bg-gradient-secondary shadow-card">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5, delay: 0.3 }}
+          >
+            <Card className="mt-6 bg-gradient-secondary shadow-card">
             <CardContent className="p-6">
               <p className="text-sm text-foreground/80">
                 <strong>Note:</strong> This is an MVP simulation. In the full version, you'll be
@@ -252,6 +263,7 @@ const NewSession = () => {
               </p>
             </CardContent>
           </Card>
+          </motion.div>
         </div>
       </main>
     </div>
