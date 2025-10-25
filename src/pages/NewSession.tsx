@@ -131,10 +131,10 @@ const NewSession = () => {
             Back
           </Button>
           <div>
-            <h1 className="text-lg font-bold bg-gradient-primary bg-clip-text text-transparent">
+            <h1 className="text-xl font-display font-bold bg-gradient-primary bg-clip-text text-transparent">
               New Practice Session
             </h1>
-            <p className="text-xs text-muted-foreground">Set up your lecture practice</p>
+            <p className="text-xs text-muted-foreground font-medium">Set up your lecture practice</p>
           </div>
         </div>
       </FloatingHeader>
@@ -147,13 +147,13 @@ const NewSession = () => {
             transition={{ duration: 0.5 }}
           >
             <Card className="shadow-medium">
-            <CardHeader>
-              <CardTitle>Session Details</CardTitle>
-              <CardDescription>
-                Configure your practice session. Once started, you'll be able to present your
-                material and receive AI feedback.
-              </CardDescription>
-            </CardHeader>
+              <CardHeader>
+                <CardTitle className="text-2xl font-display font-bold">Session Details</CardTitle>
+                <CardDescription className="font-medium">
+                  Configure your practice session. Once started, you'll be able to present your
+                  material and receive AI feedback.
+                </CardDescription>
+              </CardHeader>
             <CardContent>
               <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="space-y-2">
@@ -203,8 +203,8 @@ const NewSession = () => {
                 </div>
 
                 <div className="bg-muted/50 rounded-lg p-6 space-y-3">
-                  <h3 className="font-semibold">What happens next?</h3>
-                  <ul className="space-y-2 text-sm text-muted-foreground">
+                  <h3 className="font-display font-bold text-lg">What happens next?</h3>
+                  <ul className="space-y-2 text-sm text-muted-foreground font-medium">
                     <li className="flex items-start gap-2">
                       <span className="text-primary font-bold">1.</span>
                       <span>Present your lecture material (slides, notes, or verbal explanation)</span>
@@ -233,7 +233,7 @@ const NewSession = () => {
                   >
                     Cancel
                   </Button>
-                  <Button type="submit" className="flex-1" disabled={isLoading}>
+                  <Button type="submit" className="flex-1 font-semibold" disabled={isLoading}>
                     {isLoading ? (
                       "Creating..."
                     ) : (
@@ -255,14 +255,14 @@ const NewSession = () => {
             transition={{ duration: 0.5, delay: 0.3 }}
           >
             <Card className="mt-6 bg-gradient-secondary shadow-card">
-            <CardContent className="p-6">
-              <p className="text-sm text-foreground/80">
-                <strong>Note:</strong> This is an MVP simulation. In the full version, you'll be
-                able to record video, upload slides, and interact with the AI in real-time during
-                your presentation.
-              </p>
-            </CardContent>
-          </Card>
+              <CardContent className="p-6">
+                <p className="text-sm text-foreground/80 font-medium">
+                  <strong>Note:</strong> This is an MVP simulation. In the full version, you'll be
+                  able to record video, upload slides, and interact with the AI in real-time during
+                  your presentation.
+                </p>
+              </CardContent>
+            </Card>
           </motion.div>
         </div>
       </main>

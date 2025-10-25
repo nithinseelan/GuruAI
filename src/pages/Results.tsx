@@ -88,10 +88,10 @@ const Results = () => {
             Back
           </Button>
           <div>
-            <h1 className="text-lg font-bold bg-gradient-primary bg-clip-text text-transparent">
+            <h1 className="text-xl font-display font-bold bg-gradient-primary bg-clip-text text-transparent">
               Session Results
             </h1>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-muted-foreground font-medium">
               {new Date(session.created_at).toLocaleDateString("en-US", {
                 year: "numeric",
                 month: "long",
@@ -111,11 +111,11 @@ const Results = () => {
           >
             {/* Session Title */}
             <Card className="shadow-medium bg-gradient-card">
-            <CardHeader>
-              <CardTitle className="text-3xl">{session.title}</CardTitle>
-              <CardDescription className="text-base">AI Analysis Complete</CardDescription>
-            </CardHeader>
-          </Card>
+              <CardHeader>
+                <CardTitle className="text-4xl font-display font-bold">{session.title}</CardTitle>
+                <CardDescription className="text-base font-medium">AI Analysis Complete</CardDescription>
+              </CardHeader>
+            </Card>
           </motion.div>
 
           <motion.div
@@ -125,17 +125,17 @@ const Results = () => {
           >
             {/* Overall Score */}
             <Card className="shadow-medium">
-            <CardHeader className="text-center">
-              <div className="flex justify-center mb-4">
-                <div className="w-32 h-32 rounded-full bg-gradient-primary flex items-center justify-center shadow-soft">
-                  <div className="text-5xl font-bold text-white">{session.overall_score}</div>
+              <CardHeader className="text-center">
+                <div className="flex justify-center mb-4">
+                  <div className="w-32 h-32 rounded-full bg-gradient-primary flex items-center justify-center shadow-soft">
+                    <div className="text-6xl font-display font-bold text-white">{session.overall_score}</div>
+                  </div>
                 </div>
-              </div>
-              <CardTitle className="text-2xl">Overall Performance Score</CardTitle>
-              <CardDescription>
-                Great work! Here's your comprehensive feedback
-              </CardDescription>
-            </CardHeader>
+                <CardTitle className="text-3xl font-display font-bold">Overall Performance Score</CardTitle>
+                <CardDescription className="font-medium">
+                  Great work! Here's your comprehensive feedback
+                </CardDescription>
+              </CardHeader>
           </Card>
           </motion.div>
 
@@ -143,33 +143,33 @@ const Results = () => {
           {[
             { key: "scores", content: (
               <Card className="shadow-card">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <TrendingUp className="w-5 h-5 text-primary" />
-                Detailed Scores
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              {scores.map((score) => (
-                <div key={score.label} className="space-y-2">
-                  <div className="flex justify-between items-center">
-                    <span className="font-medium">{score.label}</span>
-                    <Badge variant="secondary">{score.value}/100</Badge>
-                  </div>
-                  <Progress value={score.value} className="h-2" />
-                </div>
-              ))}
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-xl font-display font-bold">
+                    <TrendingUp className="w-5 h-5 text-primary" />
+                    Detailed Scores
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  {scores.map((score) => (
+                    <div key={score.label} className="space-y-2">
+                      <div className="flex justify-between items-center">
+                        <span className="font-semibold">{score.label}</span>
+                        <Badge variant="secondary" className="font-bold">{score.value}/100</Badge>
+                      </div>
+                      <Progress value={score.value} className="h-2" />
+                    </div>
+                  ))}
                 </CardContent>
               </Card>
             )},
             { key: "positive", content: (
               <Card className="shadow-card border-primary/20">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-primary">
-                <CheckCircle2 className="w-5 h-5" />
-                Things You Did Well
-              </CardTitle>
-            </CardHeader>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-primary text-xl font-display font-bold">
+                    <CheckCircle2 className="w-5 h-5" />
+                    Things You Did Well
+                  </CardTitle>
+                </CardHeader>
             <CardContent>
               <ul className="space-y-3">
                 {session.feedback_positive.map((item, index) => (
@@ -184,12 +184,12 @@ const Results = () => {
             )},
             { key: "improve", content: (
               <Card className="shadow-card border-secondary/20">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-secondary-foreground">
-                <AlertCircle className="w-5 h-5 text-secondary" />
-                Areas for Improvement
-              </CardTitle>
-            </CardHeader>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-secondary-foreground text-xl font-display font-bold">
+                    <AlertCircle className="w-5 h-5 text-secondary" />
+                    Areas for Improvement
+                  </CardTitle>
+                </CardHeader>
             <CardContent>
               <ul className="space-y-3">
                 {session.feedback_improve.map((item, index) => (
@@ -221,15 +221,15 @@ const Results = () => {
               transition={{ duration: 0.4, delay: 0.6 }}
             >
               <Card className="shadow-card">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <MessageSquare className="w-5 h-5 text-accent" />
-                  Student Questions & Your Responses
-                </CardTitle>
-                <CardDescription>
-                  Review how you addressed student questions
-                </CardDescription>
-              </CardHeader>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-xl font-display font-bold">
+                    <MessageSquare className="w-5 h-5 text-accent" />
+                    Student Questions & Your Responses
+                  </CardTitle>
+                  <CardDescription className="font-medium">
+                    Review how you addressed student questions
+                  </CardDescription>
+                </CardHeader>
               <CardContent className="space-y-6">
                 {session.student_questions.map((qa, index) => (
                   <div key={index} className="border rounded-lg p-4 space-y-3 bg-muted/30">

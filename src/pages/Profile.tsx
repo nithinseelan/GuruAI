@@ -101,10 +101,10 @@ const Profile = () => {
             Back
           </Button>
           <div>
-            <h1 className="text-lg font-bold bg-gradient-primary bg-clip-text text-transparent">
+            <h1 className="text-xl font-display font-bold bg-gradient-primary bg-clip-text text-transparent">
               My Profile
             </h1>
-            <p className="text-xs text-muted-foreground">Manage your account information</p>
+            <p className="text-xs text-muted-foreground font-medium">Manage your account information</p>
           </div>
         </div>
       </FloatingHeader>
@@ -117,19 +117,19 @@ const Profile = () => {
             transition={{ duration: 0.5 }}
           >
             <Card className="shadow-medium">
-            <CardHeader>
-              <div className="flex items-center gap-4">
-                <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
-                  <User className="w-8 h-8 text-primary" />
+              <CardHeader>
+                <div className="flex items-center gap-4">
+                  <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
+                    <User className="w-8 h-8 text-primary" />
+                  </div>
+                  <div>
+                    <CardTitle className="text-2xl font-display font-bold">Teacher Information</CardTitle>
+                    <CardDescription className="font-medium">
+                      Update your profile details and teaching information
+                    </CardDescription>
+                  </div>
                 </div>
-                <div>
-                  <CardTitle>Teacher Information</CardTitle>
-                  <CardDescription>
-                    Update your profile details and teaching information
-                  </CardDescription>
-                </div>
-              </div>
-            </CardHeader>
+              </CardHeader>
             <CardContent>
               <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="space-y-2">
@@ -176,19 +176,19 @@ const Profile = () => {
                   />
                 </div>
 
-                <div className="flex gap-3">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="flex-1"
-                    onClick={() => navigate("/dashboard")}
-                  >
-                    Cancel
-                  </Button>
-                  <Button type="submit" className="flex-1" disabled={isLoading}>
-                    {isLoading ? "Saving..." : "Save Changes"}
-                  </Button>
-                </div>
+                  <div className="flex gap-3">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="flex-1"
+                      onClick={() => navigate("/dashboard")}
+                    >
+                      Cancel
+                    </Button>
+                    <Button type="submit" className="flex-1 font-semibold" disabled={isLoading}>
+                      {isLoading ? "Saving..." : "Save Changes"}
+                    </Button>
+                  </div>
                 </form>
               </CardContent>
             </Card>

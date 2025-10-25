@@ -89,16 +89,16 @@ const Auth = () => {
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
             <GraduationCap className="w-8 h-8 text-primary" />
           </div>
-          <h1 className="text-3xl font-bold bg-gradient-primary bg-clip-text text-transparent">
+          <h1 className="text-4xl font-display font-bold bg-gradient-primary bg-clip-text text-transparent">
             Guru AI
           </h1>
-          <p className="text-muted-foreground mt-2">Your AI Lecture Coach</p>
+          <p className="text-muted-foreground mt-2 font-medium">Your AI Lecture Coach</p>
         </div>
 
         <Card className="shadow-medium border-border/50 bg-card/95 backdrop-blur">
           <CardHeader>
-            <CardTitle>Welcome</CardTitle>
-            <CardDescription>
+            <CardTitle className="text-2xl font-display font-bold">Welcome</CardTitle>
+            <CardDescription className="font-medium">
               Sign in to your account or create a new one to get started
             </CardDescription>
           </CardHeader>
@@ -132,7 +132,7 @@ const Auth = () => {
                       required
                     />
                   </div>
-                  <Button type="submit" className="w-full" disabled={isLoading}>
+                  <Button type="submit" className="w-full font-semibold" disabled={isLoading}>
                     {isLoading ? "Signing in..." : "Sign In"}
                   </Button>
                 </form>
@@ -173,7 +173,7 @@ const Auth = () => {
                       minLength={6}
                     />
                   </div>
-                  <Button type="submit" className="w-full" disabled={isLoading}>
+                  <Button type="submit" className="w-full font-semibold" disabled={isLoading}>
                     {isLoading ? "Creating account..." : "Create Account"}
                   </Button>
                 </form>
