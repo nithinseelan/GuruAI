@@ -90,7 +90,7 @@ const Dashboard = () => {
     <div className="min-h-screen bg-background pb-12">
       <FloatingHeader>
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4 cursor-pointer" onClick={() => navigate("/")}>
             <motion.div
               className="w-10 h-10 rounded-full bg-gradient-primary flex items-center justify-center"
               whileHover={{ rotate: 360 }}
