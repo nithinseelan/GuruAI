@@ -1,0 +1,37 @@
+{
+  "name": "guruai-backend",
+  "version": "1.0.0",
+  "description": "Backend API for Guru AI - AI Lecture Coach for Teachers",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js",
+    "db:setup": "node scripts/setup-database.js",
+    "db:migrate": "node scripts/migrate.js",
+    "db:seed": "node scripts/seed.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "helmet": "^7.1.0",
+    "dotenv": "^16.3.1",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.11.3",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2",
+    "@types/pg": "^8.10.9"
+  },
+  "keywords": [
+    "education",
+    "ai",
+    "teaching",
+    "lecture",
+    "feedback"
+  ],
+  "author": "Guru AI Team",
+  "license": "MIT"
+}
