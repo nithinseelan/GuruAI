@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
+import { createSession } from "@/lib/api";
 import { toast } from "sonner";
 import { ArrowLeft, Play } from "lucide-react";
 import FloatingHeader from "@/components/FloatingHeader";
@@ -60,24 +61,15 @@ const NewSession = () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return;
 
-      // Create a new draft session
-      const { data, error } = await supabase
-        .from("sessions")
-        .insert([
-          {
-            user_id: session.user.id,
-            title: formData.title,
-            class_id: formData.class_id || null,
-            status: "draft",
-          },
-        ])
-        .select()
-        .single();
-
-      if (error) throw error;
+      const created = await createSession({
+        user_id: session.user.id,
+        title: formData.title,
+        class_id: formData.class_id || null,
+        status: "draft",
+      });
 
       toast.success("Session created! Starting practice room...");
-      navigate(`/session/${data.id}`);
+      navigate(`/session/${created.id}`);
     } catch (error: any) {
       toast.error(error.message || "Failed to create session");
     } finally {

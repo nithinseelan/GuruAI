@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
+import { getSession as apiGetSession, updateSessionStatus } from "@/lib/api";
 import { toast } from "sonner";
 import { 
   ArrowLeft, 
@@ -50,13 +51,7 @@ const Session = () => {
     if (!id) return;
 
     try {
-      const { data, error } = await supabase
-        .from("sessions")
-        .select("*")
-        .eq("id", id)
-        .single();
-
-      if (error) throw error;
+      const data = await apiGetSession(id);
       setSession(data);
     } catch (error: any) {
       toast.error("Failed to load session");
@@ -70,13 +65,7 @@ const Session = () => {
     if (!id) return;
     
     try {
-      // Update session status to recording
-      const { error } = await supabase
-        .from("sessions")
-        .update({ status: "recording" })
-        .eq("id", id);
-
-      if (error) throw error;
+      await updateSessionStatus(id, "recording");
       
       setPresentationStarted(true);
       toast.success("Presentation started!", {
@@ -94,7 +83,7 @@ const Session = () => {
     setProcessingResults(true);
     
     try {
-      // Update session status to completed and add mock AI feedback
+      // Update session status to completed and add mock AI feedback via backend
       const mockFeedback = {
         overall_score: Math.floor(Math.random() * 30) + 70,
         clarity_score: Math.floor(Math.random() * 30) + 70,
@@ -130,16 +119,7 @@ const Session = () => {
           },
         ],
       };
-
-      const { error } = await supabase
-        .from("sessions")
-        .update({
-          status: "completed",
-          ...mockFeedback,
-        })
-        .eq("id", id);
-
-      if (error) throw error;
+      await updateSessionStatus(id, "completed", mockFeedback as any);
 
       toast.success("Session completed!", {
         description: "Processing your results...",
