@@ -157,7 +157,7 @@ const Landing = () => {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3, duration: 0.6 }}
                 >
-                  Master
+                  Elevate
                 </motion.span>
                 <br />
                 <motion.span 
@@ -166,7 +166,7 @@ const Landing = () => {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.5, duration: 0.6 }}
                 >
-                  Your Craft
+                  Your Teaching
                 </motion.span>
               </h1>
               
@@ -176,8 +176,11 @@ const Landing = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.7, duration: 0.6 }}
               >
-                AI-powered feedback from a student's perspective. 
-                <span className="text-foreground font-semibold"> Practice, improve, inspire.</span>
+                AI-powered feedback from a student's perspective.
+                <br />
+                <span className="text-foreground font-semibold">
+                  Practice, improve, inspire.
+                </span>
               </motion.p>
 
               {/* CTA Buttons */}
