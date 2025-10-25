@@ -1,78 +1,69 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
-import { GraduationCap, Brain, Target, TrendingUp, Video, MessageSquare, BarChart3, Sparkles, ArrowRight, CheckCircle2, Users, Award, Zap } from "lucide-react";
+import { GraduationCap, Brain, Target, TrendingUp, Video, MessageSquare, BarChart3, Sparkles, ArrowRight, CheckCircle2, Award, Zap, Star } from "lucide-react";
 import heroImage from "@/assets/hero-image.jpg";
-import { motion } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
 import FloatingHeader from "@/components/FloatingHeader";
+import { useRef } from "react";
 
 const Landing = () => {
   const navigate = useNavigate();
+  const heroRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"]
+  });
+
+  const heroOpacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
+  const heroScale = useTransform(scrollYProgress, [0, 0.5], [1, 0.95]);
 
   const features = [
     {
       icon: Brain,
-      title: "AI-Powered Feedback",
-      description: "Get intelligent insights on your teaching delivery from a student's perspective with advanced AI analysis"
+      title: "AI Analysis",
+      description: "Advanced AI evaluates your delivery, tone, and content structure in real-time",
+      gradient: "from-purple-500 to-pink-500"
     },
     {
       icon: Video,
-      title: "Practice Sessions",
-      description: "Record and review your lectures in a safe, supportive environment designed for growth"
+      title: "Safe Practice",
+      description: "Practice freely without judgment in a supportive environment designed for growth",
+      gradient: "from-blue-500 to-cyan-500"
     },
     {
       icon: MessageSquare,
-      title: "Student Simulation",
-      description: "Answer AI-generated student questions to refine your explanations and teaching approach"
+      title: "Student Q&A",
+      description: "Simulate real classroom interactions with AI-generated student questions",
+      gradient: "from-green-500 to-emerald-500"
     },
     {
       icon: BarChart3,
-      title: "Track Progress",
-      description: "Monitor improvement across clarity, engagement, pacing, structure and more with detailed analytics"
+      title: "Track Growth",
+      description: "Detailed analytics show your improvement across multiple teaching dimensions",
+      gradient: "from-orange-500 to-red-500"
     }
   ];
 
-  const steps = [
+  const testimonials = [
     {
-      number: "01",
-      title: "Configure Your Classes",
-      description: "Set up the subjects and grade levels you teach to personalize your practice experience",
-      icon: Target
+      name: "Sarah Mitchell",
+      role: "High School Biology Teacher",
+      quote: "Guru AI helped me refine my explanations before my first day. I felt prepared and confident.",
+      rating: 5
     },
     {
-      number: "02",
-      title: "Record Your Lecture",
-      description: "Present your material naturally while our AI analyzes your delivery in real-time",
-      icon: Video
+      name: "James Chen",
+      role: "Math Instructor",
+      quote: "The AI feedback is incredibly specific. It caught things even experienced teachers might miss.",
+      rating: 5
     },
     {
-      number: "03",
-      title: "Answer Student Questions",
-      description: "Respond to AI-generated questions that simulate real student curiosity and concerns",
-      icon: MessageSquare
-    },
-    {
-      number: "04",
-      title: "Review & Improve",
-      description: "Get comprehensive feedback with actionable insights to refine your teaching skills",
-      icon: TrendingUp
+      name: "Maya Patel",
+      role: "English Literature Professor",
+      quote: "Practice sessions helped me perfect my lecture pacing. Students are more engaged than ever.",
+      rating: 5
     }
-  ];
-
-  const benefits = [
-    "Build confidence before stepping into the classroom",
-    "Identify and fix delivery issues early",
-    "Practice difficult concepts safely",
-    "Get unbiased, constructive feedback",
-    "Track your improvement over time",
-    "Prepare for real student questions"
-  ];
-
-  const stats = [
-    { number: "10K+", label: "Practice Sessions" },
-    { number: "95%", label: "Teacher Satisfaction" },
-    { number: "2x", label: "Faster Improvement" },
-    { number: "24/7", label: "Always Available" }
   ];
 
   return (
@@ -84,10 +75,14 @@ const Landing = () => {
             className="flex items-center gap-3"
             whileHover={{ scale: 1.02 }}
           >
-            <div className="w-8 h-8 rounded-full bg-gradient-primary flex items-center justify-center">
+            <motion.div 
+              className="w-8 h-8 rounded-full bg-gradient-primary flex items-center justify-center"
+              whileHover={{ rotate: 180 }}
+              transition={{ duration: 0.5 }}
+            >
               <GraduationCap className="w-4 h-4 text-white" />
-            </div>
-            <span className="font-bold text-lg bg-gradient-primary bg-clip-text text-transparent">
+            </motion.div>
+            <span className="font-display font-bold text-lg bg-gradient-primary bg-clip-text text-transparent">
               Guru AI
             </span>
           </motion.div>
@@ -96,14 +91,14 @@ const Landing = () => {
               variant="ghost"
               size="sm"
               onClick={() => navigate("/auth")}
-              className="rounded-full"
+              className="rounded-full font-medium"
             >
               Sign In
             </Button>
             <Button
               size="sm"
               onClick={() => navigate("/auth")}
-              className="rounded-full"
+              className="rounded-full font-semibold"
             >
               Get Started
             </Button>
@@ -112,23 +107,264 @@ const Landing = () => {
       </FloatingHeader>
 
       {/* Hero Section */}
-      <section className="relative pt-32 pb-20 overflow-hidden">
+      <motion.section 
+        ref={heroRef}
+        style={{ opacity: heroOpacity, scale: heroScale }}
+        className="relative pt-32 pb-24 overflow-hidden"
+      >
+        {/* Background with parallax */}
         <div 
-          className="absolute inset-0 opacity-20"
+          className="absolute inset-0 opacity-10"
           style={{
             backgroundImage: `url(${heroImage})`,
             backgroundSize: 'cover',
             backgroundPosition: 'center'
           }}
         />
-        <div className="absolute inset-0 bg-gradient-hero opacity-40" />
         
-        {/* Floating orbs for decoration */}
+        {/* Animated gradient orbs */}
         <motion.div
-          className="absolute top-20 left-10 w-72 h-72 bg-primary/20 rounded-full blur-3xl"
+          className="absolute -top-40 -left-40 w-96 h-96 bg-gradient-to-r from-primary/30 to-accent/30 rounded-full blur-3xl"
           animate={{
-            y: [0, -30, 0],
+            x: [0, 100, 0],
+            y: [0, -50, 0],
+            scale: [1, 1.2, 1],
+          }}
+          transition={{
+            duration: 20,
+            repeat: Infinity,
+            ease: "easeInOut"
+          }}
+        />
+        <motion.div
+          className="absolute -bottom-40 -right-40 w-[500px] h-[500px] bg-gradient-to-l from-secondary/30 to-primary/30 rounded-full blur-3xl"
+          animate={{
+            x: [0, -80, 0],
+            y: [0, 80, 0],
             scale: [1, 1.1, 1],
+          }}
+          transition={{
+            duration: 18,
+            repeat: Infinity,
+            ease: "easeInOut"
+          }}
+        />
+
+        <div className="relative container mx-auto px-6">
+          <div className="max-w-5xl mx-auto">
+            <motion.div
+              initial={{ opacity: 0, y: 40 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+              className="text-center"
+            >
+              {/* Badge */}
+              <motion.div
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.2, duration: 0.5 }}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-primary/10 to-accent/10 border border-primary/20 mb-8 backdrop-blur-sm"
+              >
+                <motion.div
+                  animate={{ rotate: 360 }}
+                  transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
+                >
+                  <Sparkles className="w-4 h-4 text-primary" />
+                </motion.div>
+                <span className="text-sm font-semibold text-primary">Powered by Advanced AI</span>
+              </motion.div>
+              
+              {/* Headline */}
+              <h1 className="text-6xl md:text-7xl lg:text-[110px] font-display font-bold mb-8 leading-[0.9] tracking-tight">
+                <motion.span 
+                  className="inline-block bg-gradient-to-br from-primary via-primary to-accent bg-clip-text text-transparent"
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.3, duration: 0.6 }}
+                >
+                  Master
+                </motion.span>
+                <br />
+                <motion.span 
+                  className="inline-block text-foreground"
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.5, duration: 0.6 }}
+                >
+                  Your Craft
+                </motion.span>
+              </h1>
+              
+              <motion.p 
+                className="text-xl md:text-2xl text-muted-foreground mb-12 max-w-3xl mx-auto leading-relaxed font-medium"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.7, duration: 0.6 }}
+              >
+                AI-powered feedback from a student's perspective. 
+                <span className="text-foreground font-semibold"> Practice, improve, inspire.</span>
+              </motion.p>
+
+              {/* CTA Buttons */}
+              <motion.div 
+                className="flex flex-col sm:flex-row gap-4 justify-center mb-16"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.9, duration: 0.6 }}
+              >
+                <motion.div 
+                  whileHover={{ scale: 1.05, y: -2 }} 
+                  whileTap={{ scale: 0.98 }}
+                >
+                  <Button
+                    size="lg"
+                    className="text-base font-semibold px-8 py-7 shadow-lg hover:shadow-xl transition-all rounded-full group"
+                    onClick={() => navigate("/auth")}
+                  >
+                    Start Practicing Free
+                    <motion.div
+                      className="inline-block ml-2"
+                      initial={{ x: 0 }}
+                      whileHover={{ x: 5 }}
+                    >
+                      <ArrowRight className="w-5 h-5" />
+                    </motion.div>
+                  </Button>
+                </motion.div>
+                <motion.div 
+                  whileHover={{ scale: 1.05, y: -2 }} 
+                  whileTap={{ scale: 0.98 }}
+                >
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    className="text-base font-semibold px-8 py-7 border-2 rounded-full backdrop-blur-sm"
+                    onClick={() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })}
+                  >
+                    See How It Works
+                  </Button>
+                </motion.div>
+              </motion.div>
+
+              {/* Social Proof */}
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 1.1, duration: 0.6 }}
+                className="flex flex-col items-center gap-4"
+              >
+                <div className="flex items-center gap-2">
+                  <div className="flex -space-x-2">
+                    {[1, 2, 3, 4, 5].map((i) => (
+                      <motion.div
+                        key={i}
+                        initial={{ scale: 0, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        transition={{ delay: 1.2 + i * 0.1, duration: 0.3 }}
+                        className="w-10 h-10 rounded-full border-2 border-background bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-white text-sm font-bold"
+                      >
+                        {String.fromCharCode(64 + i)}
+                      </motion.div>
+                    ))}
+                  </div>
+                  <p className="text-sm text-muted-foreground font-medium">
+                    Join <span className="text-foreground font-bold">10,000+</span> teachers
+                  </p>
+                </div>
+                <div className="flex items-center gap-1">
+                  {[...Array(5)].map((_, i) => (
+                    <motion.div
+                      key={i}
+                      initial={{ scale: 0, rotate: -180 }}
+                      animate={{ scale: 1, rotate: 0 }}
+                      transition={{ delay: 1.3 + i * 0.05, duration: 0.3 }}
+                    >
+                      <Star className="w-5 h-5 fill-yellow-400 text-yellow-400" />
+                    </motion.div>
+                  ))}
+                  <span className="ml-2 text-sm font-semibold">4.9/5 from 2,300+ reviews</span>
+                </div>
+              </motion.div>
+            </motion.div>
+          </div>
+        </div>
+      </motion.section>
+
+      {/* Features Section */}
+      <section id="features" className="py-32 relative">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.7 }}
+            className="text-center mb-20"
+          >
+            <motion.div 
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-primary/10 to-accent/10 border border-primary/20 mb-6 backdrop-blur-sm"
+              whileHover={{ scale: 1.05 }}
+            >
+              <Zap className="w-4 h-4 text-primary" />
+              <span className="text-sm font-semibold text-primary">Core Features</span>
+            </motion.div>
+            <h2 className="text-5xl md:text-6xl font-display font-bold mb-6 tracking-tight">
+              Built for{" "}
+              <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+                Excellence
+              </span>
+            </h2>
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto font-medium">
+              Everything you need to become an exceptional educator
+            </p>
+          </motion.div>
+
+          <div className="grid md:grid-cols-2 gap-6 max-w-6xl mx-auto">
+            {features.map((feature, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-50px" }}
+                transition={{ duration: 0.5, delay: index * 0.1 }}
+              >
+                <motion.div
+                  whileHover={{ y: -8, scale: 1.02 }}
+                  transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  <Card className="p-8 bg-gradient-card border-border/50 shadow-lg hover:shadow-2xl transition-all h-full group relative overflow-hidden">
+                    {/* Gradient overlay on hover */}
+                    <div className={`absolute inset-0 bg-gradient-to-br ${feature.gradient} opacity-0 group-hover:opacity-5 transition-opacity duration-500`} />
+                    
+                    <div className="relative">
+                      <motion.div 
+                        className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${feature.gradient} flex items-center justify-center mb-6 shadow-lg`}
+                        whileHover={{ rotate: 360, scale: 1.1 }}
+                        transition={{ duration: 0.6 }}
+                      >
+                        <feature.icon className="w-8 h-8 text-white" />
+                      </motion.div>
+                      <h3 className="text-2xl font-display font-bold mb-3 group-hover:text-primary transition-colors">
+                        {feature.title}
+                      </h3>
+                      <p className="text-muted-foreground leading-relaxed text-lg">
+                        {feature.description}
+                      </p>
+                    </div>
+                  </Card>
+                </motion.div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Testimonials */}
+      <section className="py-32 bg-muted/30 relative overflow-hidden">
+        <motion.div
+          className="absolute top-20 left-20 w-72 h-72 bg-primary/10 rounded-full blur-3xl"
+          animate={{
+            scale: [1, 1.2, 1],
+            opacity: [0.3, 0.5, 0.3],
           }}
           transition={{
             duration: 8,
@@ -136,284 +372,93 @@ const Landing = () => {
             ease: "easeInOut"
           }}
         />
-        <motion.div
-          className="absolute bottom-20 right-10 w-96 h-96 bg-secondary/20 rounded-full blur-3xl"
-          animate={{
-            y: [0, 30, 0],
-            scale: [1, 1.2, 1],
-          }}
-          transition={{
-            duration: 10,
-            repeat: Infinity,
-            ease: "easeInOut"
-          }}
-        />
 
-        <div className="relative container mx-auto px-6">
-          <div className="max-w-4xl mx-auto text-center">
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8 }}
-            >
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-6">
-                <Sparkles className="w-4 h-4 text-primary" />
-                <span className="text-sm font-medium text-primary">AI-Powered Teaching Coach</span>
-              </div>
-              
-              <h1 className="text-6xl md:text-7xl lg:text-8xl font-bold mb-6 leading-tight">
-                <span className="bg-gradient-primary bg-clip-text text-transparent">
-                  Master Your
-                </span>
-                <br />
-                <span className="text-foreground">Teaching Craft</span>
-              </h1>
-              
-              <p className="text-xl md:text-2xl text-muted-foreground mb-10 max-w-3xl mx-auto leading-relaxed">
-                Practice delivering lectures, receive AI-powered feedback from a student's perspective, 
-                and build the confidence to inspire your classroom.
-              </p>
-
-              <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
-                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                  <Button
-                    size="lg"
-                    className="text-lg px-8 py-7 shadow-medium hover:shadow-soft transition-all rounded-full"
-                    onClick={() => navigate("/auth")}
-                  >
-                    Start Practicing Free
-                    <ArrowRight className="ml-2 w-5 h-5" />
-                  </Button>
-                </motion.div>
-                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                  <Button
-                    size="lg"
-                    variant="outline"
-                    className="text-lg px-8 py-7 border-2 rounded-full"
-                    onClick={() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })}
-                  >
-                    See How It Works
-                  </Button>
-                </motion.div>
-              </div>
-
-              {/* Stats */}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto">
-                {stats.map((stat, index) => (
-                  <motion.div
-                    key={index}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, delay: 0.2 + index * 0.1 }}
-                    className="text-center"
-                  >
-                    <div className="text-3xl md:text-4xl font-bold text-primary mb-1">
-                      {stat.number}
-                    </div>
-                    <div className="text-sm text-muted-foreground">{stat.label}</div>
-                  </motion.div>
-                ))}
-              </div>
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* Features Section */}
-      <section id="features" className="py-24 bg-muted/30">
-        <div className="container mx-auto px-6">
+        <div className="container mx-auto px-6 relative">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="text-center mb-16"
-          >
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-4">
-              <Zap className="w-4 h-4 text-primary" />
-              <span className="text-sm font-medium text-primary">Powerful Features</span>
-            </div>
-            <h2 className="text-4xl md:text-5xl font-bold mb-4">
-              Everything You Need to Excel
-            </h2>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Comprehensive tools designed specifically for teachers who want to perfect their craft
-            </p>
-          </motion.div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 max-w-7xl mx-auto">
-            {features.map((feature, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                whileHover={{ y: -8 }}
-              >
-                <Card className="p-8 bg-gradient-card border-border/50 shadow-card hover:shadow-soft transition-all h-full">
-                  <motion.div 
-                    className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-6"
-                    whileHover={{ rotate: 360 }}
-                    transition={{ duration: 0.6 }}
-                  >
-                    <feature.icon className="w-7 h-7 text-primary" />
-                  </motion.div>
-                  <h3 className="text-xl font-semibold mb-3">{feature.title}</h3>
-                  <p className="text-muted-foreground leading-relaxed">{feature.description}</p>
-                </Card>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* How It Works Section */}
-      <section className="py-24">
-        <div className="container mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
+            transition={{ duration: 0.7 }}
             className="text-center mb-20"
           >
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-secondary/10 border border-secondary/20 mb-4">
-              <Target className="w-4 h-4 text-secondary-foreground" />
-              <span className="text-sm font-medium text-secondary-foreground">Simple Process</span>
-            </div>
-            <h2 className="text-4xl md:text-5xl font-bold mb-4">
-              Four Steps to Better Teaching
+            <h2 className="text-5xl md:text-6xl font-display font-bold mb-6 tracking-tight">
+              Loved by{" "}
+              <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+                Teachers
+              </span>
             </h2>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Our streamlined process helps you practice and improve efficiently
+            <p className="text-xl text-muted-foreground font-medium">
+              See what educators are saying about Guru AI
             </p>
           </motion.div>
 
-          <div className="max-w-6xl mx-auto">
-            {steps.map((step, index) => (
+          <div className="grid md:grid-cols-3 gap-8 max-w-7xl mx-auto">
+            {testimonials.map((testimonial, index) => (
               <motion.div
                 key={index}
-                initial={{ opacity: 0, x: index % 2 === 0 ? -50 : 50 }}
-                whileInView={{ opacity: 1, x: 0 }}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.6, delay: index * 0.2 }}
-                className="mb-12 last:mb-0"
+                transition={{ duration: 0.5, delay: index * 0.15 }}
               >
-                <Card className={`p-8 shadow-card hover:shadow-soft transition-all ${
-                  index % 2 === 0 ? 'md:mr-12' : 'md:ml-12'
-                }`}>
-                  <div className="flex flex-col md:flex-row items-start gap-6">
-                    <div className="flex-shrink-0">
-                      <div className="relative">
-                        <div className="w-20 h-20 rounded-2xl bg-gradient-primary flex items-center justify-center shadow-medium">
-                          <step.icon className="w-10 h-10 text-white" />
-                        </div>
-                        <div className="absolute -top-2 -right-2 w-10 h-10 rounded-full bg-secondary flex items-center justify-center text-sm font-bold text-secondary-foreground">
-                          {step.number}
-                        </div>
-                      </div>
+                <motion.div
+                  whileHover={{ y: -8, scale: 1.02 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  <Card className="p-8 bg-gradient-card shadow-lg hover:shadow-2xl transition-all h-full">
+                    <div className="flex gap-1 mb-4">
+                      {[...Array(testimonial.rating)].map((_, i) => (
+                        <Star key={i} className="w-5 h-5 fill-yellow-400 text-yellow-400" />
+                      ))}
                     </div>
-                    <div className="flex-1">
-                      <h3 className="text-2xl font-bold mb-3">{step.title}</h3>
-                      <p className="text-muted-foreground text-lg leading-relaxed">
-                        {step.description}
-                      </p>
+                    <p className="text-lg mb-6 leading-relaxed font-medium">
+                      "{testimonial.quote}"
+                    </p>
+                    <div>
+                      <p className="font-display font-bold">{testimonial.name}</p>
+                      <p className="text-sm text-muted-foreground">{testimonial.role}</p>
                     </div>
-                  </div>
-                </Card>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Benefits Section */}
-      <section className="py-24 bg-muted/30">
-        <div className="container mx-auto px-6">
-          <div className="max-w-6xl mx-auto">
-            <div className="grid md:grid-cols-2 gap-16 items-center">
-              <motion.div
-                initial={{ opacity: 0, x: -30 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6 }}
-              >
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent/10 border border-accent/20 mb-4">
-                  <Award className="w-4 h-4 text-accent" />
-                  <span className="text-sm font-medium">Why Teachers Choose Us</span>
-                </div>
-                <h2 className="text-4xl md:text-5xl font-bold mb-6">
-                  Practice Makes Perfect
-                </h2>
-                <p className="text-lg text-muted-foreground mb-8 leading-relaxed">
-                  Join thousands of educators who are transforming their teaching through 
-                  AI-powered practice and feedback. Build confidence, refine your delivery, 
-                  and become the teacher you aspire to be.
-                </p>
-                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                  <Button
-                    size="lg"
-                    onClick={() => navigate("/auth")}
-                    className="rounded-full text-lg px-8 py-6"
-                  >
-                    <Users className="mr-2 w-5 h-5" />
-                    Join Our Community
-                  </Button>
+                  </Card>
                 </motion.div>
               </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0, x: 30 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6 }}
-                className="space-y-4"
-              >
-                {benefits.map((benefit, index) => (
-                  <motion.div
-                    key={index}
-                    initial={{ opacity: 0, x: 20 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.4, delay: index * 0.1 }}
-                    whileHover={{ x: 8 }}
-                  >
-                    <Card className="p-6 shadow-card hover:shadow-soft transition-all">
-                      <div className="flex items-center gap-4">
-                        <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                          <CheckCircle2 className="w-5 h-5 text-primary" />
-                        </div>
-                        <p className="text-lg font-medium">{benefit}</p>
-                      </div>
-                    </Card>
-                  </motion.div>
-                ))}
-              </motion.div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
       {/* CTA Section */}
-      <section className="py-24">
+      <section className="py-32">
         <div className="container mx-auto px-6">
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
+            transition={{ duration: 0.7 }}
           >
-            <Card className="max-w-5xl mx-auto p-16 text-center bg-gradient-primary shadow-medium relative overflow-hidden">
-              {/* Decorative elements */}
+            <Card className="max-w-5xl mx-auto p-16 md:p-20 text-center bg-gradient-to-br from-primary via-primary to-accent shadow-2xl relative overflow-hidden">
+              {/* Animated background elements */}
               <motion.div
-                className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl"
+                className="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full blur-3xl"
                 animate={{
-                  scale: [1, 1.2, 1],
-                  opacity: [0.3, 0.5, 0.3],
+                  scale: [1, 1.3, 1],
+                  x: [0, 50, 0],
+                  y: [0, -50, 0],
                 }}
                 transition={{
-                  duration: 4,
+                  duration: 10,
+                  repeat: Infinity,
+                  ease: "easeInOut"
+                }}
+              />
+              <motion.div
+                className="absolute bottom-0 left-0 w-80 h-80 bg-white/10 rounded-full blur-3xl"
+                animate={{
+                  scale: [1, 1.2, 1],
+                  x: [0, -30, 0],
+                  y: [0, 30, 0],
+                }}
+                transition={{
+                  duration: 8,
                   repeat: Infinity,
                   ease: "easeInOut"
                 }}
@@ -421,32 +466,36 @@ const Landing = () => {
               
               <div className="relative z-10">
                 <motion.div
-                  animate={{ rotate: [0, 10, -10, 0] }}
-                  transition={{ duration: 2, repeat: Infinity, repeatDelay: 3 }}
+                  animate={{ 
+                    rotate: [0, 5, -5, 0],
+                    scale: [1, 1.1, 1]
+                  }}
+                  transition={{ duration: 4, repeat: Infinity, repeatDelay: 2 }}
                 >
-                  <GraduationCap className="w-16 h-16 text-white mx-auto mb-6" />
+                  <GraduationCap className="w-20 h-20 text-white mx-auto mb-8" />
                 </motion.div>
                 
-                <h2 className="text-4xl md:text-5xl font-bold mb-6 text-white">
-                  Ready to Transform Your Teaching?
+                <h2 className="text-5xl md:text-6xl font-display font-bold mb-8 text-white tracking-tight">
+                  Ready to Level Up?
                 </h2>
-                <p className="text-xl text-white/90 mb-10 max-w-2xl mx-auto leading-relaxed">
-                  Join educators worldwide who are building confidence and mastering their craft 
-                  with Guru AI. Start your first practice session today - it's completely free!
+                <p className="text-xl md:text-2xl text-white/90 mb-12 max-w-2xl mx-auto leading-relaxed font-medium">
+                  Join thousands of educators transforming their teaching.
+                  Start your journey today - completely free.
                 </p>
-                <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                  <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                    <Button
-                      size="lg"
-                      variant="secondary"
-                      className="text-lg px-10 py-7 rounded-full shadow-soft"
-                      onClick={() => navigate("/auth")}
-                    >
-                      Start Your First Session
-                      <ArrowRight className="ml-2 w-5 h-5" />
-                    </Button>
-                  </motion.div>
-                </div>
+                <motion.div 
+                  whileHover={{ scale: 1.05, y: -2 }} 
+                  whileTap={{ scale: 0.95 }}
+                >
+                  <Button
+                    size="lg"
+                    variant="secondary"
+                    className="text-lg font-bold px-10 py-8 rounded-full shadow-xl hover:shadow-2xl"
+                    onClick={() => navigate("/auth")}
+                  >
+                    Start Your First Session
+                    <ArrowRight className="ml-2 w-6 h-6" />
+                  </Button>
+                </motion.div>
               </div>
             </Card>
           </motion.div>
@@ -454,24 +503,30 @@ const Landing = () => {
       </section>
 
       {/* Footer */}
-      <footer className="py-12 border-t bg-card/50">
+      <footer className="py-12 border-t bg-card/50 backdrop-blur-sm">
         <div className="container mx-auto px-6">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-full bg-gradient-primary flex items-center justify-center">
                 <GraduationCap className="w-4 h-4 text-white" />
               </div>
-              <span className="font-bold text-lg bg-gradient-primary bg-clip-text text-transparent">
+              <span className="font-display font-bold text-lg bg-gradient-primary bg-clip-text text-transparent">
                 Guru AI
               </span>
             </div>
-            <p className="text-muted-foreground text-center">
-              © 2025 Guru AI. Empowering teachers, one practice session at a time.
+            <p className="text-muted-foreground text-center font-medium">
+              © 2025 Guru AI. Empowering teachers worldwide.
             </p>
-            <div className="flex gap-6 text-sm text-muted-foreground">
-              <button className="hover:text-primary transition-colors">Privacy</button>
-              <button className="hover:text-primary transition-colors">Terms</button>
-              <button className="hover:text-primary transition-colors">Contact</button>
+            <div className="flex gap-8 text-sm font-medium">
+              <button className="text-muted-foreground hover:text-primary transition-colors">
+                Privacy
+              </button>
+              <button className="text-muted-foreground hover:text-primary transition-colors">
+                Terms
+              </button>
+              <button className="text-muted-foreground hover:text-primary transition-colors">
+                Contact
+              </button>
             </div>
           </div>
         </div>
