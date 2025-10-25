@@ -134,10 +134,10 @@ const Dashboard = () => {
               <GraduationCap className="w-5 h-5 text-white" />
             </motion.div>
             <div>
-              <h1 className="text-lg font-bold bg-gradient-primary bg-clip-text text-transparent">
+              <h1 className="text-xl font-display font-bold bg-gradient-primary bg-clip-text text-transparent">
                 Guru AI
               </h1>
-              <p className="text-xs text-muted-foreground">Welcome, {userName || "Teacher"}!</p>
+              <p className="text-xs text-muted-foreground font-medium">Welcome, {userName || "Teacher"}!</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -182,8 +182,8 @@ const Dashboard = () => {
             <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
               <Card className="shadow-card hover:shadow-soft transition-all bg-gradient-card">
                 <CardHeader className="pb-3">
-                  <CardDescription>Total Sessions</CardDescription>
-                  <CardTitle className="text-4xl">{sessions.length}</CardTitle>
+              <CardDescription>Total Sessions</CardDescription>
+                  <CardTitle className="text-5xl font-display font-bold">{sessions.length}</CardTitle>
                 </CardHeader>
               </Card>
             </motion.div>
@@ -191,8 +191,8 @@ const Dashboard = () => {
             <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
               <Card className="shadow-card hover:shadow-soft transition-all bg-gradient-card">
                 <CardHeader className="pb-3">
-                  <CardDescription>Completed</CardDescription>
-                  <CardTitle className="text-4xl">
+              <CardDescription>Completed</CardDescription>
+                  <CardTitle className="text-5xl font-display font-bold">
                     {sessions.filter(s => s.status === "completed").length}
                   </CardTitle>
                 </CardHeader>
@@ -202,8 +202,8 @@ const Dashboard = () => {
             <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
               <Card className="shadow-card hover:shadow-soft transition-all bg-gradient-card">
                 <CardHeader className="pb-3">
-                  <CardDescription>Average Score</CardDescription>
-                  <CardTitle className="text-4xl flex items-center gap-2">
+              <CardDescription>Average Score</CardDescription>
+                  <CardTitle className="text-5xl font-display font-bold flex items-center gap-2">
                     {sessions.length > 0
                       ? Math.round(
                           sessions
@@ -223,14 +223,14 @@ const Dashboard = () => {
           <div className="mb-8">
             <div className="flex items-center justify-between mb-6">
               <div>
-                <h2 className="text-3xl font-bold mb-2">Practice Sessions</h2>
-                <p className="text-muted-foreground">Filter by class or view all sessions</p>
+                <h2 className="text-4xl font-display font-bold mb-2">Practice Sessions</h2>
+                <p className="text-muted-foreground font-medium">Filter by class or view all sessions</p>
               </div>
               <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
                 <Button
                   size="lg"
                   onClick={() => navigate("/session/new")}
-                  className="shadow-medium hover:shadow-soft transition-all rounded-full"
+                  className="shadow-medium hover:shadow-soft transition-all rounded-full font-semibold"
                 >
                   <Plus className="w-5 h-5 mr-2" />
                   New Session
@@ -264,15 +264,15 @@ const Dashboard = () => {
                 <TabsContent value="all">
                   {sessions.length === 0 ? (
                     <Card className="p-12 text-center shadow-card">
-                      <div className="max-w-md mx-auto">
-                        <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mx-auto mb-4">
-                          <BookOpen className="w-8 h-8 text-muted-foreground" />
-                        </div>
-                        <h3 className="text-xl font-semibold mb-2">No sessions yet</h3>
-                        <p className="text-muted-foreground mb-6">
-                          Start your first practice session to get AI-powered feedback
-                        </p>
-                        <Button onClick={() => navigate("/session/new")}>
+                    <div className="max-w-md mx-auto">
+                      <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mx-auto mb-4">
+                        <BookOpen className="w-8 h-8 text-muted-foreground" />
+                      </div>
+                      <h3 className="text-2xl font-display font-bold mb-2">No sessions yet</h3>
+                      <p className="text-muted-foreground mb-6 font-medium">
+                        Start your first practice session to get AI-powered feedback
+                      </p>
+                      <Button onClick={() => navigate("/session/new")} className="font-semibold">
                           <Plus className="w-4 h-4 mr-2" />
                           Create Your First Session
                         </Button>
@@ -288,8 +288,8 @@ const Dashboard = () => {
                     <div className="mb-6">
                       <Card className="bg-gradient-primary text-white shadow-medium">
                         <CardHeader>
-                          <CardTitle className="text-2xl">{classItem.name}</CardTitle>
-                          <CardDescription className="text-white/80">
+                          <CardTitle className="text-3xl font-display font-bold">{classItem.name}</CardTitle>
+                          <CardDescription className="text-white/80 font-medium">
                             {classItem.subject}
                           </CardDescription>
                         </CardHeader>
@@ -300,16 +300,16 @@ const Dashboard = () => {
                               return (
                                 <>
                                   <div>
-                                    <p className="text-sm text-white/70">Total Sessions</p>
-                                    <p className="text-2xl font-bold">{stats.total}</p>
+                                    <p className="text-sm text-white/70 font-medium">Total Sessions</p>
+                                    <p className="text-3xl font-display font-bold">{stats.total}</p>
                                   </div>
                                   <div>
-                                    <p className="text-sm text-white/70">Completed</p>
-                                    <p className="text-2xl font-bold">{stats.completed}</p>
+                                    <p className="text-sm text-white/70 font-medium">Completed</p>
+                                    <p className="text-3xl font-display font-bold">{stats.completed}</p>
                                   </div>
                                   <div>
-                                    <p className="text-sm text-white/70">Avg Score</p>
-                                    <p className="text-2xl font-bold">{stats.avgScore}</p>
+                                    <p className="text-sm text-white/70 font-medium">Avg Score</p>
+                                    <p className="text-3xl font-display font-bold">{stats.avgScore}</p>
                                   </div>
                                 </>
                               );
@@ -358,8 +358,8 @@ const SessionsList = ({ sessions, getStatusColor, navigate }: SessionsListProps)
           <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mx-auto mb-4">
             <BookOpen className="w-8 h-8 text-muted-foreground" />
           </div>
-          <h3 className="text-xl font-semibold mb-2">No sessions in this category</h3>
-          <p className="text-muted-foreground mb-6">
+          <h3 className="text-2xl font-display font-bold mb-2">No sessions in this category</h3>
+          <p className="text-muted-foreground mb-6 font-medium">
             Create a new session to get started
           </p>
         </div>
@@ -384,7 +384,7 @@ const SessionsList = ({ sessions, getStatusColor, navigate }: SessionsListProps)
               <div className="flex items-start justify-between">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
-                    <CardTitle className="text-xl group-hover:text-primary transition-colors">
+                    <CardTitle className="text-xl font-display font-bold group-hover:text-primary transition-colors">
                       {session.title}
                     </CardTitle>
                     <Badge className={getStatusColor(session.status)}>
@@ -405,10 +405,10 @@ const SessionsList = ({ sessions, getStatusColor, navigate }: SessionsListProps)
                     whileHover={{ scale: 1.1 }}
                     transition={{ duration: 0.2 }}
                   >
-                    <div className="text-3xl font-bold text-primary">
+                    <div className="text-4xl font-display font-bold text-primary">
                       {session.overall_score}
                     </div>
-                    <div className="text-sm text-muted-foreground">Overall Score</div>
+                    <div className="text-sm text-muted-foreground font-medium">Overall Score</div>
                   </motion.div>
                 )}
               </div>

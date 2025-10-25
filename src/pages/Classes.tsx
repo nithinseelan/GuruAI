@@ -143,10 +143,10 @@ const Classes = () => {
               Back
             </Button>
             <div>
-              <h1 className="text-lg font-bold bg-gradient-primary bg-clip-text text-transparent">
+              <h1 className="text-xl font-display font-bold bg-gradient-primary bg-clip-text text-transparent">
                 My Classes
               </h1>
-              <p className="text-xs text-muted-foreground">Manage your teaching classes</p>
+              <p className="text-xs text-muted-foreground font-medium">Manage your teaching classes</p>
             </div>
           </div>
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
@@ -158,8 +158,8 @@ const Classes = () => {
             </DialogTrigger>
               <DialogContent>
                 <DialogHeader>
-                  <DialogTitle>{editingClass ? "Edit Class" : "Add New Class"}</DialogTitle>
-                  <DialogDescription>
+                  <DialogTitle className="text-2xl font-display font-bold">{editingClass ? "Edit Class" : "Add New Class"}</DialogTitle>
+                  <DialogDescription className="font-medium">
                     {editingClass ? "Update" : "Create"} a class that you teach
                   </DialogDescription>
                 </DialogHeader>
@@ -207,7 +207,7 @@ const Classes = () => {
                     <Button type="button" variant="outline" onClick={handleDialogClose}>
                       Cancel
                     </Button>
-                    <Button type="submit">
+                    <Button type="submit" className="font-semibold">
                       {editingClass ? "Update" : "Create"} Class
                     </Button>
                   </div>
@@ -223,14 +223,14 @@ const Classes = () => {
         ) : classes.length === 0 ? (
           <Card className="p-12 text-center shadow-card">
             <div className="max-w-md mx-auto">
-              <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mx-auto mb-4">
-                <BookOpen className="w-8 h-8 text-muted-foreground" />
-              </div>
-              <h3 className="text-xl font-semibold mb-2">No classes yet</h3>
-              <p className="text-muted-foreground mb-6">
-                Add your first class to organize your practice sessions
-              </p>
-              <Button onClick={() => setIsDialogOpen(true)}>
+            <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mx-auto mb-4">
+              <BookOpen className="w-8 h-8 text-muted-foreground" />
+            </div>
+            <h3 className="text-2xl font-display font-bold mb-2">No classes yet</h3>
+            <p className="text-muted-foreground mb-6 font-medium">
+              Add your first class to organize your practice sessions
+            </p>
+            <Button onClick={() => setIsDialogOpen(true)} className="font-semibold">
                 <Plus className="w-4 h-4 mr-2" />
                 Add Your First Class
               </Button>
@@ -249,8 +249,8 @@ const Classes = () => {
                 <CardHeader>
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
-                      <CardTitle className="text-xl mb-1">{classItem.name}</CardTitle>
-                      <CardDescription className="text-primary font-medium">
+                      <CardTitle className="text-2xl font-display font-bold mb-1">{classItem.name}</CardTitle>
+                      <CardDescription className="text-primary font-semibold">
                         {classItem.subject}
                       </CardDescription>
                       {classItem.grade_level && (
