@@ -59,13 +59,9 @@ const Landing = () => {
             className="flex items-center gap-3"
             whileHover={{ scale: 1.02 }}
           >
-            <motion.div 
-              className="w-8 h-8 rounded-full bg-gradient-primary flex items-center justify-center"
-              whileHover={{ rotate: 180 }}
-              transition={{ duration: 0.5 }}
-            >
+            <div className="w-8 h-8 rounded-full bg-gradient-primary flex items-center justify-center">
               <GraduationCap className="w-4 h-4 text-white" />
-            </motion.div>
+            </div>
             <span className="font-display font-bold text-lg bg-gradient-primary bg-clip-text text-transparent">
               Guru AI
             </span>
@@ -149,13 +145,8 @@ const Landing = () => {
                 transition={{ delay: 0.2, duration: 0.5 }}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-primary/10 to-accent/10 border border-primary/20 mb-8 backdrop-blur-sm"
               >
-                <motion.div
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
-                >
-                  <Sparkles className="w-4 h-4 text-primary" />
-                </motion.div>
-                <span className="text-sm font-semibold text-primary">Powered by Advanced AI</span>
+                <Sparkles className="w-4 h-4 text-primary" />
+                <span className="text-sm font-semibold text-primary">Powered by AwesomeDragons</span>
               </motion.div>
               
               {/* Headline */}
@@ -229,46 +220,6 @@ const Landing = () => {
                   </Button>
                 </motion.div>
               </motion.div>
-
-              {/* Social Proof */}
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 1.1, duration: 0.6 }}
-                className="flex flex-col items-center gap-4"
-              >
-                <div className="flex items-center gap-2">
-                  <div className="flex -space-x-2">
-                    {[1, 2, 3, 4, 5].map((i) => (
-                      <motion.div
-                        key={i}
-                        initial={{ scale: 0, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        transition={{ delay: 1.2 + i * 0.1, duration: 0.3 }}
-                        className="w-10 h-10 rounded-full border-2 border-background bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-white text-sm font-bold"
-                      >
-                        {String.fromCharCode(64 + i)}
-                      </motion.div>
-                    ))}
-                  </div>
-                  <p className="text-sm text-muted-foreground font-medium">
-                    Join <span className="text-foreground font-bold">10,000+</span> teachers
-                  </p>
-                </div>
-                <div className="flex items-center gap-1">
-                  {[...Array(5)].map((_, i) => (
-                    <motion.div
-                      key={i}
-                      initial={{ scale: 0, rotate: -180 }}
-                      animate={{ scale: 1, rotate: 0 }}
-                      transition={{ delay: 1.3 + i * 0.05, duration: 0.3 }}
-                    >
-                      <Star className="w-5 h-5 fill-yellow-400 text-yellow-400" />
-                    </motion.div>
-                  ))}
-                  <span className="ml-2 text-sm font-semibold">4.9/5 from 2,300+ reviews</span>
-                </div>
-              </motion.div>
             </motion.div>
           </div>
         </div>
@@ -320,13 +271,9 @@ const Landing = () => {
                     <div className={`absolute inset-0 bg-gradient-to-br ${feature.gradient} opacity-0 group-hover:opacity-5 transition-opacity duration-500`} />
                     
                     <div className="relative">
-                      <motion.div 
-                        className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${feature.gradient} flex items-center justify-center mb-6 shadow-lg`}
-                        whileHover={{ rotate: 360, scale: 1.1 }}
-                        transition={{ duration: 0.6 }}
-                      >
+                      <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${feature.gradient} flex items-center justify-center mb-6 shadow-lg`}>
                         <feature.icon className="w-8 h-8 text-white" />
-                      </motion.div>
+                      </div>
                       <h3 className="text-2xl font-display font-bold mb-3 group-hover:text-primary transition-colors">
                         {feature.title}
                       </h3>
@@ -418,18 +365,6 @@ const Landing = () => {
                 transition={{ duration: 0.8, delay: 0.2 }}
                 className={`flex flex-col ${item.align === 'right' ? 'md:flex-row-reverse' : 'md:flex-row'} gap-12 items-center relative`}
               >
-                {/* Step Number Badge */}
-                <motion.div
-                  className="absolute -left-8 top-1/2 -translate-y-1/2 hidden lg:block"
-                  initial={{ scale: 0 }}
-                  whileInView={{ scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.4, type: "spring" }}
-                >
-                  <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${item.gradient} flex items-center justify-center shadow-elegant`}>
-                    <span className="text-2xl font-display font-bold text-white">{item.step}</span>
-                  </div>
-                </motion.div>
 
                 {/* Content */}
                 <motion.div 
@@ -437,21 +372,13 @@ const Landing = () => {
                   whileHover={{ x: item.align === 'left' ? 10 : -10 }}
                   transition={{ duration: 0.3 }}
                 >
-                  <motion.div
-                    className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${item.gradient} flex items-center justify-center mb-6 shadow-lg md:hidden`}
-                    whileHover={{ rotate: 360 }}
-                    transition={{ duration: 0.6 }}
-                  >
+                  <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${item.gradient} flex items-center justify-center mb-6 shadow-lg md:hidden`}>
                     <item.icon className="w-8 h-8 text-white" />
-                  </motion.div>
+                  </div>
                   
-                  <motion.div
-                    className={`hidden md:flex w-20 h-20 rounded-3xl bg-gradient-to-br ${item.gradient} items-center justify-center mb-8 shadow-elegant`}
-                    whileHover={{ rotate: 360, scale: 1.1 }}
-                    transition={{ duration: 0.6 }}
-                  >
+                  <div className={`hidden md:flex w-20 h-20 rounded-3xl bg-gradient-to-br ${item.gradient} items-center justify-center mb-8 shadow-elegant`}>
                     <item.icon className="w-10 h-10 text-white" />
-                  </motion.div>
+                  </div>
 
                   <h3 className="text-4xl md:text-5xl font-display font-bold mb-4 tracking-tight">
                     {item.title}
@@ -488,7 +415,7 @@ const Landing = () => {
         </div>
 
         {/* Connecting Line */}
-        <div className="absolute left-1/2 top-0 bottom-0 w-[2px] bg-gradient-to-b from-primary/20 via-accent/20 to-primary/20 hidden lg:block" />
+        <div className="absolute left-1/2 top-1/4 bottom-0 w-[2px] bg-gradient-to-b from-primary/20 via-accent/20 to-primary/20 hidden lg:block" />
       </section>
 
       {/* Dashboard Preview Section */}
@@ -573,13 +500,9 @@ const Landing = () => {
                       transition={{ delay: index * 0.1 }}
                       className="text-center"
                     >
-                      <motion.div
-                        whileHover={{ scale: 1.1, rotate: 360 }}
-                        transition={{ duration: 0.6 }}
-                        className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-primary mb-4 shadow-lg"
-                      >
+                      <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-primary mb-4 shadow-lg">
                         <feature.icon className="w-8 h-8 text-white" />
-                      </motion.div>
+                      </div>
                       <h3 className="text-xl font-display font-bold mb-2">
                         {feature.title}
                       </h3>
@@ -597,13 +520,9 @@ const Landing = () => {
                 >
                   <div className="aspect-video bg-gradient-to-br from-primary/10 to-accent/10 flex items-center justify-center">
                     <div className="text-center p-8">
-                      <motion.div
-                        animate={{ rotate: 360 }}
-                        transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-                        className="inline-block mb-6"
-                      >
-                        <GraduationCap className="w-24 h-24 text-primary/40" />
-                      </motion.div>
+                    <div className="inline-block mb-6">
+                      <GraduationCap className="w-24 h-24 text-primary/40" />
+                    </div>
                       <h3 className="text-3xl font-display font-bold mb-4">
                         Experience the Dashboard
                       </h3>
@@ -627,71 +546,6 @@ const Landing = () => {
         </div>
       </section>
 
-      {/* Stats Section */}
-      <section className="py-32 relative overflow-hidden">
-        <motion.div
-          className="absolute inset-0 opacity-5"
-          animate={{
-            backgroundPosition: ["0% 0%", "100% 100%"],
-          }}
-          transition={{
-            duration: 20,
-            repeat: Infinity,
-            repeatType: "reverse"
-          }}
-          style={{
-            backgroundImage: "radial-gradient(circle, hsl(var(--primary)) 1px, transparent 1px)",
-            backgroundSize: "50px 50px"
-          }}
-        />
-        
-        <div className="container mx-auto px-6 relative">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7 }}
-            className="max-w-6xl mx-auto"
-          >
-            <div className="grid md:grid-cols-4 gap-8">
-              {[
-                { value: "10K+", label: "Active Teachers", icon: GraduationCap },
-                { value: "500K+", label: "Practice Sessions", icon: Video },
-                { value: "95%", label: "Satisfaction Rate", icon: Award },
-                { value: "4.9/5", label: "Average Rating", icon: Star }
-              ].map((stat, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: index * 0.1 }}
-                >
-                  <motion.div
-                    whileHover={{ y: -8, scale: 1.05 }}
-                    transition={{ duration: 0.3 }}
-                    className="text-center p-8 rounded-2xl bg-gradient-card border border-border/50 shadow-lg hover:shadow-elegant group"
-                  >
-                    <motion.div
-                      whileHover={{ rotate: 360 }}
-                      transition={{ duration: 0.6 }}
-                      className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-primary mb-6 shadow-lg"
-                    >
-                      <stat.icon className="w-8 h-8 text-white" />
-                    </motion.div>
-                    <div className="text-5xl font-display font-bold mb-3 bg-gradient-to-br from-primary to-accent bg-clip-text text-transparent">
-                      {stat.value}
-                    </div>
-                    <div className="text-muted-foreground font-medium">
-                      {stat.label}
-                    </div>
-                  </motion.div>
-                </motion.div>
-              ))}
-            </div>
-          </motion.div>
-        </div>
-      </section>
 
       {/* CTA Section */}
       <section className="py-32">
@@ -732,15 +586,7 @@ const Landing = () => {
               />
               
               <div className="relative z-10">
-                <motion.div
-                  animate={{ 
-                    rotate: [0, 5, -5, 0],
-                    scale: [1, 1.1, 1]
-                  }}
-                  transition={{ duration: 4, repeat: Infinity, repeatDelay: 2 }}
-                >
-                  <GraduationCap className="w-20 h-20 text-white mx-auto mb-8" />
-                </motion.div>
+                <GraduationCap className="w-20 h-20 text-white mx-auto mb-8" />
                 
                 <h2 className="text-5xl md:text-6xl font-display font-bold mb-8 text-white tracking-tight">
                   Ready to Level Up?
