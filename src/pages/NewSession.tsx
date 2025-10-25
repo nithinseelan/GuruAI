@@ -169,13 +169,13 @@ const NewSession = () => {
                   <Label htmlFor="class">Select Class (Optional)</Label>
                   <Select
                     value={formData.class_id}
-                    onValueChange={(value) => setFormData({ ...formData, class_id: value })}
+                    onValueChange={(value) => setFormData({ ...formData, class_id: value === "none" ? "" : value })}
                   >
                     <SelectTrigger>
                       <SelectValue placeholder="Choose a class" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">No class</SelectItem>
+                      <SelectItem value="none">No class</SelectItem>
                       {classes.map((classItem) => (
                         <SelectItem key={classItem.id} value={classItem.id}>
                           {classItem.name} - {classItem.subject}
