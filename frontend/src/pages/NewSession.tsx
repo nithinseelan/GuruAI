@@ -249,21 +249,7 @@ const NewSession = () => {
           </Card>
           </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-          >
-            <Card className="mt-6 bg-gradient-secondary shadow-card">
-              <CardContent className="p-6">
-                <p className="text-sm text-foreground/80 font-medium">
-                  <strong>Note:</strong> This is an MVP simulation. In the full version, you'll be
-                  able to record video, upload slides, and interact with the AI in real-time during
-                  your presentation.
-                </p>
-              </CardContent>
-            </Card>
-          </motion.div>
+          
         </div>
       </main>
     </div>

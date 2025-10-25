@@ -2,13 +2,14 @@ import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { ArrowLeft, TrendingUp, CheckCircle2, AlertCircle, MessageSquare } from "lucide-react";
+import { ArrowLeft, Award, TrendingUp, Clock, Target, Download, Share2, PlayCircle } from "lucide-react";
 import FloatingHeader from "@/components/FloatingHeader";
-import { motion } from "framer-motion";
+import { ScoreCard } from "@/components/ScoreCard";
+import { QuestionCard } from "@/components/QuestionCard";
 
 interface SessionData {
   id: string;
@@ -72,13 +73,6 @@ const Results = () => {
 
   if (!session) return null;
 
-  const scores = [
-    { label: "Clarity", value: session.clarity_score },
-    { label: "Engagement", value: session.engagement_score },
-    { label: "Pacing", value: session.pacing_score },
-    { label: "Structure", value: session.structure_score },
-  ];
-
   return (
     <div className="min-h-screen bg-background pb-12">
       <FloatingHeader>
@@ -103,181 +97,185 @@ const Results = () => {
       </FloatingHeader>
 
       <main className="container mx-auto px-6 py-8 mt-8">
-        <div className="max-w-5xl mx-auto space-y-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-          >
-            {/* Session Title */}
-            <Card className="shadow-medium bg-gradient-card">
-              <CardHeader>
-                <CardTitle className="text-4xl font-display font-bold">{session.title}</CardTitle>
-                <CardDescription className="text-base font-medium">AI Analysis Complete</CardDescription>
-              </CardHeader>
-            </Card>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-          >
-            {/* Overall Score */}
-            <Card className="shadow-medium">
-              <CardHeader className="text-center">
-                <div className="flex justify-center mb-4">
-                  <div className="w-32 h-32 rounded-full bg-gradient-primary flex items-center justify-center shadow-soft">
-                    <div className="text-6xl font-display font-bold text-white">{session.overall_score}</div>
-                  </div>
-                </div>
-                <CardTitle className="text-3xl font-display font-bold">Overall Performance Score</CardTitle>
-                <CardDescription className="font-medium">
-                  Great work! Here's your comprehensive feedback
-                </CardDescription>
-              </CardHeader>
-          </Card>
-          </motion.div>
-
-          {/* All remaining cards with stagger animation */}
-          {[
-            { key: "scores", content: (
-              <Card className="shadow-card">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-xl font-display font-bold">
-                    <TrendingUp className="w-5 h-5 text-primary" />
-                    Detailed Scores
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                  {scores.map((score) => (
-                    <div key={score.label} className="space-y-2">
-                      <div className="flex justify-between items-center">
-                        <span className="font-semibold">{score.label}</span>
-                        <Badge variant="secondary" className="font-bold">{score.value}/100</Badge>
-                      </div>
-                      <Progress value={score.value} className="h-2" />
-                    </div>
-                  ))}
-                </CardContent>
-              </Card>
-            )},
-            { key: "positive", content: (
-              <Card className="shadow-card border-primary/20">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-primary text-xl font-display font-bold">
-                    <CheckCircle2 className="w-5 h-5" />
-                    Things You Did Well
-                  </CardTitle>
-                </CardHeader>
-            <CardContent>
-              <ul className="space-y-3">
-                {session.feedback_positive.map((item, index) => (
-                  <li key={index} className="flex items-start gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-                </CardContent>
-              </Card>
-            )},
-            { key: "improve", content: (
-              <Card className="shadow-card border-secondary/20">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-secondary-foreground text-xl font-display font-bold">
-                    <AlertCircle className="w-5 h-5 text-secondary" />
-                    Areas for Improvement
-                  </CardTitle>
-                </CardHeader>
-            <CardContent>
-              <ul className="space-y-3">
-                {session.feedback_improve.map((item, index) => (
-                  <li key={index} className="flex items-start gap-3">
-                    <AlertCircle className="w-5 h-5 text-secondary flex-shrink-0 mt-0.5" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-                </CardContent>
-              </Card>
-            )},
-          ].map((item, index) => (
-            <motion.div
-              key={item.key}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.3 + index * 0.1 }}
-            >
-              {item.content}
-            </motion.div>
-          ))}
-
-          {/* Student Q&A */}
-          {session.student_questions && session.student_questions.length > 0 && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.6 }}
-            >
-              <Card className="shadow-card">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-xl font-display font-bold">
-                    <MessageSquare className="w-5 h-5 text-accent" />
-                    Student Questions & Your Responses
-                  </CardTitle>
-                  <CardDescription className="font-medium">
-                    Review how you addressed student questions
-                  </CardDescription>
-                </CardHeader>
-              <CardContent className="space-y-6">
-                {session.student_questions.map((qa, index) => (
-                  <div key={index} className="border rounded-lg p-4 space-y-3 bg-muted/30">
-                    <div>
-                      <p className="font-semibold text-sm text-muted-foreground mb-1">
-                        Student Question {index + 1}:
-                      </p>
-                      <p className="text-foreground">{qa.question}</p>
-                    </div>
-                    <div>
-                      <p className="font-semibold text-sm text-muted-foreground mb-1">
-                        Your Answer:
-                      </p>
-                      <p className="text-foreground">{qa.teacher_answer}</p>
-                    </div>
-                    <div className="bg-accent/10 rounded-md p-3">
-                      <p className="font-semibold text-sm text-accent mb-1">AI Review:</p>
-                      <p className="text-sm">{qa.ai_review}</p>
-                    </div>
-                  </div>
-                ))}
-                </CardContent>
-              </Card>
-            </motion.div>
-          )}
-
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.4, delay: 0.8 }}
-          >
-            {/* Action Buttons */}
-            <div className="flex gap-4">
-            <Button
-              variant="outline"
-              className="flex-1"
-              onClick={() => navigate("/session/new")}
-            >
-              Practice Again
-            </Button>
-            <Button
-              className="flex-1"
-              onClick={() => navigate("/dashboard")}
-              >
-                Back to Dashboard
+        <div className="max-w-6xl mx-auto space-y-8">
+          {/* Header */}
+          <div className="flex items-start justify-between">
+            <div>
+              <h1 className="text-3xl font-bold tracking-tight mb-2">Session Results</h1>
+              <p className="text-muted-foreground">{session.title}</p>
+              <div className="flex items-center gap-3 mt-2">
+                <Badge>Completed</Badge>
+                <span className="text-sm text-muted-foreground">
+                  {new Date(session.created_at).toLocaleDateString("en-US", {
+                    year: "numeric",
+                    month: "long",
+                    day: "numeric",
+                  })}
+                </span>
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <Button variant="outline" size="sm">
+                <Share2 className="w-4 h-4 mr-2" />
+                Share
+              </Button>
+              <Button variant="outline" size="sm">
+                <Download className="w-4 h-4 mr-2" />
+                Export
               </Button>
             </div>
-          </motion.div>
+          </div>
+
+          {/* Overall Score */}
+          <Card className="border-2 border-primary/20">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Award className="w-6 h-6 text-primary" />
+                Overall Performance
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex items-center gap-8">
+                <div>
+                  <div className="text-6xl font-bold text-primary">{session.overall_score}%</div>
+                  <p className="text-sm text-muted-foreground mt-2">Overall Score</p>
+                </div>
+                <div className="flex-1 grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div>
+                    <div className="text-2xl font-bold">{session.clarity_score}%</div>
+                    <p className="text-xs text-muted-foreground">Clarity</p>
+                  </div>
+                  <div>
+                    <div className="text-2xl font-bold">{session.engagement_score}%</div>
+                    <p className="text-xs text-muted-foreground">Engagement</p>
+                  </div>
+                  <div>
+                    <div className="text-2xl font-bold">{session.pacing_score}%</div>
+                    <p className="text-xs text-muted-foreground">Pacing</p>
+                  </div>
+                  <div>
+                    <div className="text-2xl font-bold">{session.structure_score}%</div>
+                    <p className="text-xs text-muted-foreground">Structure</p>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Score Breakdown */}
+          <div>
+            <h2 className="text-2xl font-bold mb-4">Detailed Scores</h2>
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+              <ScoreCard
+                title="Clarity"
+                score={session.clarity_score}
+                icon={Target}
+                description="How clearly you explained concepts"
+              />
+              <ScoreCard
+                title="Engagement"
+                score={session.engagement_score}
+                icon={TrendingUp}
+                description="Student attention and interaction"
+              />
+              <ScoreCard
+                title="Pacing"
+                score={session.pacing_score}
+                icon={Clock}
+                description="Speed and rhythm of delivery"
+              />
+              <ScoreCard
+                title="Structure"
+                score={session.structure_score}
+                icon={Award}
+                description="Organization of content"
+              />
+            </div>
+          </div>
+
+          {/* Feedback Tabs */}
+          <Tabs defaultValue="strengths" className="space-y-4">
+            <TabsList className="grid w-full grid-cols-3">
+              <TabsTrigger value="strengths">Strengths</TabsTrigger>
+              <TabsTrigger value="improvements">Improvements</TabsTrigger>
+              <TabsTrigger value="questions">Q&A Review</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="strengths" className="space-y-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle>What You Did Well</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ul className="space-y-3">
+                    {session.feedback_positive.map((strength, index) => (
+                      <li key={index} className="flex items-start gap-3">
+                        <div className="w-6 h-6 rounded-full bg-green-100 dark:bg-green-900 flex items-center justify-center shrink-0 mt-0.5">
+                          <span className="text-green-700 dark:text-green-300 text-sm">✓</span>
+                        </div>
+                        <span>{strength}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="improvements" className="space-y-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Areas for Growth</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ul className="space-y-3">
+                    {session.feedback_improve.map((improvement, index) => (
+                      <li key={index} className="flex items-start gap-3">
+                        <div className="w-6 h-6 rounded-full bg-amber-100 dark:bg-amber-900 flex items-center justify-center shrink-0 mt-0.5">
+                          <span className="text-amber-700 dark:text-amber-300 text-sm">!</span>
+                        </div>
+                        <span>{improvement}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="questions" className="space-y-4">
+              {session.student_questions && session.student_questions.length > 0 ? (
+                <div className="grid gap-4">
+                  {session.student_questions.map((qa: any) => (
+                    <QuestionCard
+                      key={qa.id || Math.random()}
+                      question={{
+                        id: qa.id || String(Math.random()),
+                        question: qa.question,
+                        teacher_answer: qa.teacher_answer,
+                        ai_review: qa.ai_review,
+                      }}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <Card>
+                  <CardContent className="py-12 text-center">
+                    <p className="text-muted-foreground">No questions were asked during this session.</p>
+                  </CardContent>
+                </Card>
+              )}
+            </TabsContent>
+          </Tabs>
+
+          {/* Action Buttons */}
+          <div className="flex gap-3 justify-center pt-4">
+            <Button variant="outline" onClick={() => navigate("/dashboard")}>
+              Back to Dashboard
+            </Button>
+            <Button onClick={() => navigate("/session/new")}>
+              <PlayCircle className="w-4 h-4 mr-2" />
+              Start New Session
+            </Button>
+          </div>
         </div>
       </main>
     </div>
