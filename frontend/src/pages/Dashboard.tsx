@@ -4,11 +4,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Plus, BookOpen, LogOut, Settings, TrendingUp, GraduationCap } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PlayCircle, BookOpen, LogOut, Settings, TrendingUp, GraduationCap, Clock, Award } from "lucide-react";
 import FloatingHeader from "@/components/FloatingHeader";
 import { motion } from "framer-motion";
+import { SessionCard } from "@/components/SessionCard";
+import { PerformanceChart } from "@/components/PerformanceChart";
 
 interface Session {
   id: string;
@@ -31,7 +31,6 @@ const Dashboard = () => {
   const [classes, setClasses] = useState<Class[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [userName, setUserName] = useState("");
-  const [selectedClassId, setSelectedClassId] = useState<string>("all");
 
   useEffect(() => {
     checkAuth();
@@ -87,40 +86,6 @@ const Dashboard = () => {
     navigate("/");
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "completed":
-        return "bg-primary/10 text-primary";
-      case "recording":
-        return "bg-secondary/10 text-secondary-foreground";
-      default:
-        return "bg-muted text-muted-foreground";
-    }
-  };
-
-  const filteredSessions = selectedClassId === "all"
-    ? sessions
-    : sessions.filter(s => s.class_id === selectedClassId);
-
-  const unclassifiedSessions = sessions.filter(s => !s.class_id);
-
-  const getClassStats = (classId: string | null) => {
-    const classSessions = classId === null 
-      ? unclassifiedSessions 
-      : sessions.filter(s => s.class_id === classId);
-    
-    const completed = classSessions.filter(s => s.status === "completed");
-    const avgScore = completed.length > 0
-      ? Math.round(
-          completed
-            .filter(s => s.overall_score !== null)
-            .reduce((acc, s) => acc + (s.overall_score || 0), 0) / completed.length
-        )
-      : 0;
-    
-    return { total: classSessions.length, completed: completed.length, avgScore };
-  };
-
   return (
     <div className="min-h-screen bg-background pb-12">
       <FloatingHeader>
@@ -172,252 +137,146 @@ const Dashboard = () => {
       </FloatingHeader>
 
       <main className="container mx-auto px-6 py-8 mt-8">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-        >
-          {/* Quick Stats */}
-          <div className="grid md:grid-cols-3 gap-6 mb-12">
-            <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
-              <Card className="shadow-card hover:shadow-soft transition-all bg-gradient-card">
-                <CardHeader className="pb-3">
-              <CardDescription>Total Sessions</CardDescription>
-                  <CardTitle className="text-5xl font-display font-bold">{sessions.length}</CardTitle>
-                </CardHeader>
-              </Card>
-            </motion.div>
-
-            <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
-              <Card className="shadow-card hover:shadow-soft transition-all bg-gradient-card">
-                <CardHeader className="pb-3">
-              <CardDescription>Completed</CardDescription>
-                  <CardTitle className="text-5xl font-display font-bold">
-                    {sessions.filter(s => s.status === "completed").length}
-                  </CardTitle>
-                </CardHeader>
-              </Card>
-            </motion.div>
-
-            <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
-              <Card className="shadow-card hover:shadow-soft transition-all bg-gradient-card">
-                <CardHeader className="pb-3">
-              <CardDescription>Average Score</CardDescription>
-                  <CardTitle className="text-5xl font-display font-bold flex items-center gap-2">
-                    {sessions.length > 0
-                      ? Math.round(
-                          sessions
-                            .filter(s => s.overall_score !== null)
-                            .reduce((acc, s) => acc + (s.overall_score || 0), 0) /
-                            sessions.filter(s => s.overall_score !== null).length || 0
-                        )
-                      : 0}
-                    <TrendingUp className="w-6 h-6 text-primary" />
-                  </CardTitle>
-                </CardHeader>
-              </Card>
-            </motion.div>
+        <div className="space-y-8">
+          {/* Header */}
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+              <p className="text-muted-foreground">
+                Welcome back! Track your progress and start a new practice session.
+              </p>
+            </div>
+            <Button size="lg" onClick={() => navigate("/session/new")}>
+              <PlayCircle className="mr-2 h-5 w-5" />
+              Start New Session
+            </Button>
           </div>
 
-          {/* Sessions by Class */}
-          <div className="mb-8">
-            <div className="flex items-center justify-between mb-6">
-              <div>
-                <h2 className="text-4xl font-display font-bold mb-2">Practice Sessions</h2>
-                <p className="text-muted-foreground font-medium">Filter by class or view all sessions</p>
-              </div>
-              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                <Button
-                  size="lg"
-                  onClick={() => navigate("/session/new")}
-                  className="shadow-medium hover:shadow-soft transition-all rounded-full font-semibold"
-                >
-                  <Plus className="w-5 h-5 mr-2" />
-                  New Session
-                </Button>
-              </motion.div>
-            </div>
+          {/* Stats Grid */}
+          <div className="grid gap-4 md:grid-cols-3">
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between pb-2">
+                <CardTitle className="text-sm font-medium">Total Sessions</CardTitle>
+                <History className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">{sessions.length}</div>
+                <p className="text-xs text-muted-foreground">
+                  Practice sessions completed
+                </p>
+              </CardContent>
+            </Card>
 
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between pb-2">
+                <CardTitle className="text-sm font-medium">Average Score</CardTitle>
+                <Award className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">
+                  {sessions.filter(s => s.overall_score !== null).length > 0
+                    ? Math.round(
+                        sessions
+                          .filter(s => s.overall_score !== null)
+                          .reduce((acc, s) => acc + (s.overall_score || 0), 0) /
+                          sessions.filter(s => s.overall_score !== null).length
+                      )
+                    : 0}%
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  <TrendingUp className="inline h-3 w-3 mr-1" />
+                  Across all sessions
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between pb-2">
+                <CardTitle className="text-sm font-medium">Completed Sessions</CardTitle>
+                <Clock className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">
+                  {sessions.filter(s => s.status === "completed").length}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Successfully finished
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Performance Chart */}
+          {!isLoading && <PerformanceChart />}
+
+          {/* Recent Sessions */}
+          <div>
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h2 className="text-2xl font-bold">Recent Sessions</h2>
+                <p className="text-sm text-muted-foreground">
+                  Your latest practice sessions
+                </p>
+              </div>
+              <Button variant="outline" onClick={() => navigate("/classes")}>
+                View All Classes
+              </Button>
+            </div>
             {isLoading ? (
               <div className="text-center py-12 text-muted-foreground">Loading sessions...</div>
+            ) : sessions.length === 0 ? (
+              <Card className="p-12 text-center">
+                <div className="max-w-md mx-auto">
+                  <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mx-auto mb-4">
+                    <BookOpen className="w-8 h-8 text-muted-foreground" />
+                  </div>
+                  <h3 className="text-2xl font-bold mb-2">No sessions yet</h3>
+                  <p className="text-muted-foreground mb-6">
+                    Start your first practice session to get AI-powered feedback
+                  </p>
+                  <Button onClick={() => navigate("/session/new")}>
+                    <PlayCircle className="w-4 h-4 mr-2" />
+                    Create Your First Session
+                  </Button>
+                </div>
+              </Card>
             ) : (
-              <Tabs value={selectedClassId} onValueChange={setSelectedClassId} className="w-full">
-                <TabsList className="w-full justify-start mb-6 bg-muted/50 p-1 rounded-full">
-                  <TabsTrigger value="all" className="rounded-full">
-                    All Sessions ({sessions.length})
-                  </TabsTrigger>
-                  {classes.map((classItem) => {
-                    const stats = getClassStats(classItem.id);
-                    return (
-                      <TabsTrigger key={classItem.id} value={classItem.id} className="rounded-full">
-                        {classItem.name} ({stats.total})
-                      </TabsTrigger>
-                    );
-                  })}
-                  {unclassifiedSessions.length > 0 && (
-                    <TabsTrigger value="unclassified" className="rounded-full">
-                      Unclassified ({unclassifiedSessions.length})
-                    </TabsTrigger>
-                  )}
-                </TabsList>
-
-                <TabsContent value="all">
-                  {sessions.length === 0 ? (
-                    <Card className="p-12 text-center shadow-card">
-                    <div className="max-w-md mx-auto">
-                      <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mx-auto mb-4">
-                        <BookOpen className="w-8 h-8 text-muted-foreground" />
-                      </div>
-                      <h3 className="text-2xl font-display font-bold mb-2">No sessions yet</h3>
-                      <p className="text-muted-foreground mb-6 font-medium">
-                        Start your first practice session to get AI-powered feedback
-                      </p>
-                      <Button onClick={() => navigate("/session/new")} className="font-semibold">
-                          <Plus className="w-4 h-4 mr-2" />
-                          Create Your First Session
-                        </Button>
-                      </div>
-                    </Card>
-                  ) : (
-                    <SessionsList sessions={sessions} getStatusColor={getStatusColor} navigate={navigate} />
-                  )}
-                </TabsContent>
-
-                {classes.map((classItem) => (
-                  <TabsContent key={classItem.id} value={classItem.id}>
-                    <div className="mb-6">
-                      <Card className="bg-gradient-primary text-white shadow-medium">
-                        <CardHeader>
-                          <CardTitle className="text-3xl font-display font-bold">{classItem.name}</CardTitle>
-                          <CardDescription className="text-white/80 font-medium">
-                            {classItem.subject}
-                          </CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                          <div className="grid grid-cols-3 gap-4">
-                            {(() => {
-                              const stats = getClassStats(classItem.id);
-                              return (
-                                <>
-                                  <div>
-                                    <p className="text-sm text-white/70 font-medium">Total Sessions</p>
-                                    <p className="text-3xl font-display font-bold">{stats.total}</p>
-                                  </div>
-                                  <div>
-                                    <p className="text-sm text-white/70 font-medium">Completed</p>
-                                    <p className="text-3xl font-display font-bold">{stats.completed}</p>
-                                  </div>
-                                  <div>
-                                    <p className="text-sm text-white/70 font-medium">Avg Score</p>
-                                    <p className="text-3xl font-display font-bold">{stats.avgScore}</p>
-                                  </div>
-                                </>
-                              );
-                            })()}
-                          </div>
-                        </CardContent>
-                      </Card>
-                    </div>
-                    <SessionsList 
-                      sessions={sessions.filter(s => s.class_id === classItem.id)} 
-                      getStatusColor={getStatusColor} 
-                      navigate={navigate}
-                    />
-                  </TabsContent>
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {sessions.slice(0, 3).map((session) => (
+                  <SessionCard
+                    key={session.id}
+                    session={session}
+                    onClick={() => navigate(`/results/${session.id}`)}
+                  />
                 ))}
-
-                {unclassifiedSessions.length > 0 && (
-                  <TabsContent value="unclassified">
-                    <SessionsList 
-                      sessions={unclassifiedSessions} 
-                      getStatusColor={getStatusColor} 
-                      navigate={navigate}
-                    />
-                  </TabsContent>
-                )}
-              </Tabs>
+              </div>
             )}
           </div>
-        </motion.div>
+        </div>
       </main>
     </div>
   );
 };
 
-interface SessionsListProps {
-  sessions: Session[];
-  getStatusColor: (status: string) => string;
-  navigate: (path: string) => void;
-}
-
-const SessionsList = ({ sessions, getStatusColor, navigate }: SessionsListProps) => {
-  if (sessions.length === 0) {
-    return (
-      <Card className="p-12 text-center shadow-card">
-        <div className="max-w-md mx-auto">
-          <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mx-auto mb-4">
-            <BookOpen className="w-8 h-8 text-muted-foreground" />
-          </div>
-          <h3 className="text-2xl font-display font-bold mb-2">No sessions in this category</h3>
-          <p className="text-muted-foreground mb-6 font-medium">
-            Create a new session to get started
-          </p>
-        </div>
-      </Card>
-    );
-  }
-
+function History(props: React.SVGProps<SVGSVGElement>) {
   return (
-    <div className="grid gap-4">
-      {sessions.map((session, index) => (
-        <motion.div
-          key={session.id}
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.3, delay: index * 0.05 }}
-        >
-          <Card
-            className="hover:shadow-soft transition-all cursor-pointer shadow-card group"
-            onClick={() => navigate(`/results/${session.id}`)}
-          >
-            <CardHeader>
-              <div className="flex items-start justify-between">
-                <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-2">
-                    <CardTitle className="text-xl font-display font-bold group-hover:text-primary transition-colors">
-                      {session.title}
-                    </CardTitle>
-                    <Badge className={getStatusColor(session.status)}>
-                      {session.status}
-                    </Badge>
-                  </div>
-                  <CardDescription>
-                    {new Date(session.created_at).toLocaleDateString("en-US", {
-                      year: "numeric",
-                      month: "long",
-                      day: "numeric",
-                    })}
-                  </CardDescription>
-                </div>
-                {session.overall_score !== null && (
-                  <motion.div 
-                    className="text-right"
-                    whileHover={{ scale: 1.1 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    <div className="text-4xl font-display font-bold text-primary">
-                      {session.overall_score}
-                    </div>
-                    <div className="text-sm text-muted-foreground font-medium">Overall Score</div>
-                  </motion.div>
-                )}
-              </div>
-            </CardHeader>
-          </Card>
-        </motion.div>
-      ))}
-    </div>
+    <svg
+      {...props}
+      xmlns="http://www.w3.org/2000/svg"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+      <path d="M3 3v5h5" />
+      <path d="M12 7v5l4 2" />
+    </svg>
   );
-};
+}
 
 export default Dashboard;

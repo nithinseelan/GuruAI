@@ -1,0 +1,65 @@
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { motion } from "framer-motion";
+
+interface SessionCardProps {
+  session: {
+    id: string;
+    title: string;
+    overall_score: number | null;
+    created_at: string;
+    status: string;
+  };
+  onClick: () => void;
+}
+
+export const SessionCard = ({ session, onClick }: SessionCardProps) => {
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case "completed":
+        return "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200";
+      case "recording":
+        return "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200";
+      default:
+        return "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200";
+    }
+  };
+
+  return (
+    <motion.div
+      whileHover={{ y: -4 }}
+      transition={{ duration: 0.2 }}
+    >
+      <Card
+        className="cursor-pointer hover:shadow-lg transition-all"
+        onClick={onClick}
+      >
+        <CardHeader>
+          <div className="flex items-start justify-between">
+            <CardTitle className="text-lg">{session.title}</CardTitle>
+            <Badge className={getStatusColor(session.status)}>
+              {session.status}
+            </Badge>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-center justify-between">
+            <p className="text-sm text-muted-foreground">
+              {new Date(session.created_at).toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+              })}
+            </p>
+            {session.overall_score !== null && (
+              <div className="text-2xl font-bold text-primary">
+                {session.overall_score}%
+              </div>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+    </motion.div>
+  );
+};
+
