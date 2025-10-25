@@ -45,26 +45,6 @@ const Landing = () => {
     }
   ];
 
-  const testimonials = [
-    {
-      name: "Sarah Mitchell",
-      role: "High School Biology Teacher",
-      quote: "Guru AI helped me refine my explanations before my first day. I felt prepared and confident.",
-      rating: 5
-    },
-    {
-      name: "James Chen",
-      role: "Math Instructor",
-      quote: "The AI feedback is incredibly specific. It caught things even experienced teachers might miss.",
-      rating: 5
-    },
-    {
-      name: "Maya Patel",
-      role: "English Literature Professor",
-      quote: "Practice sessions helped me perfect my lecture pacing. Students are more engaged than ever.",
-      rating: 5
-    }
-  ];
 
   return (
     <div className="min-h-screen bg-background overflow-hidden">
@@ -349,74 +329,6 @@ const Landing = () => {
                       <p className="text-muted-foreground leading-relaxed text-lg">
                         {feature.description}
                       </p>
-                    </div>
-                  </Card>
-                </motion.div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Testimonials */}
-      <section className="py-32 bg-muted/30 relative overflow-hidden">
-        <motion.div
-          className="absolute top-20 left-20 w-72 h-72 bg-primary/10 rounded-full blur-3xl"
-          animate={{
-            scale: [1, 1.2, 1],
-            opacity: [0.3, 0.5, 0.3],
-          }}
-          transition={{
-            duration: 8,
-            repeat: Infinity,
-            ease: "easeInOut"
-          }}
-        />
-
-        <div className="container mx-auto px-6 relative">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7 }}
-            className="text-center mb-20"
-          >
-            <h2 className="text-5xl md:text-6xl font-display font-bold mb-6 tracking-tight">
-              Loved by{" "}
-              <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-                Teachers
-              </span>
-            </h2>
-            <p className="text-xl text-muted-foreground font-medium">
-              See what educators are saying about Guru AI
-            </p>
-          </motion.div>
-
-          <div className="grid md:grid-cols-3 gap-8 max-w-7xl mx-auto">
-            {testimonials.map((testimonial, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.15 }}
-              >
-                <motion.div
-                  whileHover={{ y: -8, scale: 1.02 }}
-                  transition={{ duration: 0.3 }}
-                >
-                  <Card className="p-8 bg-gradient-card shadow-lg hover:shadow-2xl transition-all h-full">
-                    <div className="flex gap-1 mb-4">
-                      {[...Array(testimonial.rating)].map((_, i) => (
-                        <Star key={i} className="w-5 h-5 fill-yellow-400 text-yellow-400" />
-                      ))}
-                    </div>
-                    <p className="text-lg mb-6 leading-relaxed font-medium">
-                      "{testimonial.quote}"
-                    </p>
-                    <div>
-                      <p className="font-display font-bold">{testimonial.name}</p>
-                      <p className="text-sm text-muted-foreground">{testimonial.role}</p>
                     </div>
                   </Card>
                 </motion.div>
