@@ -83,17 +83,24 @@ const Session = () => {
     setProcessingResults(true);
     
     try {
-      // Don't add mock feedback - the LocalMediaEmbedded component already
-      // called the /process endpoint which generated real AI analysis!
-      // We just need to wait a moment for it to complete, then navigate to Q&A
-      
       toast.success("Presentation completed!", {
         description: "AI is processing your session... This may take a moment.",
       });
 
-      // Give the backend processing a bit more time to complete
-      // The /process endpoint was already called by LocalMediaEmbedded
-      await new Promise(resolve => setTimeout(resolve, 3000));
+      // Now call the actual AI processing endpoint
+      const response = await fetch(`http://localhost:8000/api/sessions/${id}/process`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('Processing failed');
+      }
+
+      const result = await response.json();
+      console.log('Processing complete:', result);
 
       toast.success("Processing complete!", {
         description: "Now let's answer some student questions...",
@@ -105,7 +112,9 @@ const Session = () => {
       }, 1000);
     } catch (error: any) {
       console.error("Failed to complete session:", error);
-      toast.error("Failed to complete session");
+      toast.error("Failed to process session", {
+        description: "Please try again or contact support",
+      });
       setProcessingResults(false);
     }
   };
@@ -140,7 +149,7 @@ const Session = () => {
           <div className="space-y-2">
             <h2 className="text-2xl font-display font-bold">Processing Your Session</h2>
             <p className="text-muted-foreground">
-              Our AI is analyzing your presentation and generating personalized feedback...
+              Our AI is analyzing your presentation, generating questions, and creating personalized feedback...
             </p>
           </div>
           <div className="flex justify-center gap-1">

@@ -403,35 +403,11 @@ const LocalMediaEmbedded = ({
     }
   };
 
-  // Process recording with AI
+  // Process recording with AI - now handled by Session component
   const processRecording = async () => {
-    try {
-      const response = await fetch(`http://localhost:8000/api/sessions/${sessionId}/process`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error('Processing failed');
-      }
-
-      const result = await response.json();
-      console.log('Processing complete:', result);
-      
-      toast.success('AI analysis complete!', {
-        description: 'Your session has been analyzed',
-      });
-      
-      return result;
-    } catch (error) {
-      console.error('Processing error:', error);
-      toast.error('Failed to process recording', {
-        description: 'Please try again or contact support',
-      });
-      throw error;
-    }
+    // This function is now handled by the Session component
+    // to show the processing page during actual processing
+    return Promise.resolve();
   };
 
   // Stop presenting
@@ -460,6 +436,8 @@ const LocalMediaEmbedded = ({
       // Upload the recording
       try {
         await uploadRecording(blob);
+        // Don't call processRecording here - let Session component handle it
+        // to show the processing page during actual processing
       } catch (error) {
         console.error('Failed to upload recording:', error);
         toast.error('Upload failed', {
@@ -467,6 +445,7 @@ const LocalMediaEmbedded = ({
         });
       }
       
+      // Trigger the processing page - the actual AI processing will happen there
       onPresentationEnd?.();
     } catch (e) {
       console.error('Failed to stop recording:', e);
