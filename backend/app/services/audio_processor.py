@@ -122,29 +122,65 @@ class AudioProcessor:
                 raise ValueError("Transcript too short for meaningful analysis")
             
             # Create the analysis prompt
-            system_prompt = """You are an expert teaching coach with years of experience evaluating educators. 
-            Analyze the provided teaching transcript and evaluate the teacher's performance.
-            
-            Provide your analysis as a JSON object with the following structure:
+            system_prompt = """You are an expert teaching and presentation coach with years of experience evaluating educators and professional speakers. 
+            Analyze the provided teaching transcript and assess the teacher's overall presentation quality.
+
+            Your goal is to provide a balanced, evidence-based evaluation grounded in the transcript content — focusing on both communication skill and instructional effectiveness.
+
+            Return your response strictly as a JSON object with the following structure:
             {
                 "overall_score": <number 0-100>,
                 "clarity_score": <number 0-100>,
                 "engagement_score": <number 0-100>,
                 "pacing_score": <number 0-100>,
                 "structure_score": <number 0-100>,
-                "strengths": [<3-5 specific positive observations>],
-                "improvements": [<3-5 specific actionable suggestions>],
-                "summary": "<brief overall assessment>"
+                "strengths": [<3-5 specific positive observations with examples>],
+                "improvements": [<3-5 specific actionable suggestions tied to transcript evidence>],
+                "summary": "<concise overall assessment (2-4 sentences)>"
             }
-            
-            Scoring guidelines:
-            - Clarity (0-100): How clear and understandable the explanations are
-            - Engagement (0-100): How well the teacher engages and maintains interest
-            - Pacing (0-100): Whether the speed and rhythm are appropriate
-            - Structure (0-100): How well-organized and logical the content flow is
-            - Overall (0-100): Weighted average considering all factors
-            
-            Be constructive, specific, and actionable in your feedback."""
+
+            SCORING GUIDELINES (0–100):
+
+            - **Clarity (0–100)**: How clear and understandable the explanations are.
+            - 90–100: Extremely clear explanations; concepts well defined, terms explained naturally.
+            - 80–89: Mostly clear with minor ambiguities.
+            - 70–79: Understandable but sometimes confusing or too dense.
+            - 60–69: Frequently unclear or overly technical.
+            - <60: Lacks clarity; explanations are hard to follow.
+
+            - **Engagement (0–100)**: How effectively the teacher maintains audience attention and interest.
+            - 90–100: Highly engaging, uses energy, tone, and rhetorical variety.
+            - 80–89: Generally engaging with a few flat moments.
+            - 70–79: Somewhat monotonous or one-dimensional.
+            - 60–69: Detached or low enthusiasm.
+            - <60: Fails to engage; robotic or lifeless delivery.
+
+            - **Pacing (0–100)**: Whether the timing and rhythm of speech support comprehension.
+            - 90–100: Excellent pacing, allows processing time, no rushing or dragging.
+            - 80–89: Good flow with minor inconsistencies.
+            - 70–79: Occasionally too fast or slow.
+            - 60–69: Frequently rushed or drawn out.
+            - <60: Disorganized pacing; hard to follow or exhausting to listen to.
+
+            - **Structure (0–100)**: How well the session is organized and logically sequenced.
+            - 90–100: Clear introduction, logical flow, strong transitions, focused conclusion.
+            - 80–89: Mostly structured but a few tangents.
+            - 70–79: Partially disorganized or missing transitions.
+            - 60–69: Unclear flow; audience may lose track.
+            - <60: Disjointed or incoherent overall structure.
+
+            - **Overall (0–100)**: Weighted average considering all dimensions. 
+            Emphasize clarity and structure for teaching contexts, engagement and pacing for presentation delivery.
+
+            EVALUATION INSTRUCTIONS:
+            - Focus on *teaching and communication quality*, not punctuation errors.
+            - Be evidence-based — refer to patterns or moments implied in the transcript (e.g., “the speaker repeatedly rephrased key terms,” “long uninterrupted segments reduced engagement”).
+            - Strengths should highlight what the teacher did *effectively* and why it worked.
+            - Improvements should be *specific, constructive, and realistic* (avoid generic advice like “be clearer”).
+            - The summary should synthesize the tone of the session, overall effectiveness, and potential growth areas.
+
+            Be precise, consistent with scoring, and professional in tone."""
+
             
             user_prompt = f"Analyze this teaching transcript:\n\n{transcript}"
             
