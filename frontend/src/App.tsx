@@ -9,6 +9,7 @@ import Dashboard from "./pages/Dashboard";
 import Classes from "./pages/Classes";
 import NewSession from "./pages/NewSession";
 import Session from "./pages/Session";
+import QASession from "./pages/QASession";
 import Results from "./pages/Results";
 import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
@@ -28,6 +29,7 @@ const App = () => (
           <Route path="/classes" element={<Classes />} />
           <Route path="/session/new" element={<NewSession />} />
           <Route path="/session/:id" element={<Session />} />
+          <Route path="/qa/:id" element={<QASession />} />
           <Route path="/results/:id" element={<Results />} />
           <Route path="/profile" element={<Profile />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

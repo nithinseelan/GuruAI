@@ -121,13 +121,13 @@ const Session = () => {
       };
       await updateSessionStatus(id, "completed", mockFeedback as any);
 
-      toast.success("Session completed!", {
-        description: "Processing your results...",
+      toast.success("Presentation completed!", {
+        description: "Now let's answer some student questions...",
       });
 
-      // Navigate to results page
+      // Navigate to Q&A session
       setTimeout(() => {
-        navigate(`/results/${id}`);
+        navigate(`/qa/${id}`);
       }, 1500);
     } catch (error: any) {
       console.error("Failed to complete session:", error);

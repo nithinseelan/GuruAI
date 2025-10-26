@@ -1,0 +1,788 @@
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Mic, MicOff, SkipForward, CheckCircle, Volume2, RotateCcw, Video, VideoOff } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { motion, AnimatePresence } from 'framer-motion';
+import { qaService, type QAQuestion } from '@/services/qaService';
+import { toast } from 'sonner';
+
+// Use the QAQuestion type from the service
+type Question = QAQuestion;
+
+interface QASessionProps {
+  sessionId: string;
+  onComplete: () => void;
+}
+
+export const QASession: React.FC<QASessionProps> = ({ sessionId, onComplete }) => {
+  const [questions, setQuestions] = useState<Question[]>([]);
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [isRecording, setIsRecording] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [recordedResponse, setRecordedResponse] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [videoOn, setVideoOn] = useState(true);
+  const [muted, setMuted] = useState(false);
+  const [mediaStatus, setMediaStatus] = useState<'initializing' | 'ready' | 'error'>('initializing');
+  const { toast } = useToast();
+  
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  const speechSynthRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const camVideoRef = useRef<HTMLVideoElement | null>(null);
+  const mediaStreamRef = useRef<MediaStream | null>(null);
+
+  // Initialize camera and microphone
+  useEffect(() => {
+    const startMedia = async () => {
+      try {
+        console.log('Requesting camera access...');
+        const stream = await navigator.mediaDevices.getUserMedia({ 
+          video: true, 
+          audio: true 
+        });
+        
+        console.log('Got media stream:', stream);
+        mediaStreamRef.current = stream;
+        
+        if (camVideoRef.current) {
+          camVideoRef.current.srcObject = stream;
+          await camVideoRef.current.play().catch(() => {});
+        }
+        
+        setMediaStatus('ready');
+        setVideoOn(true);
+        console.log('Camera initialization completed');
+      } catch (err) {
+        console.error('Failed to start media:', err);
+        // Try audio-only if camera denied
+        try {
+          const audioOnly = await navigator.mediaDevices.getUserMedia({ 
+            video: false, 
+            audio: true 
+          });
+          mediaStreamRef.current = audioOnly;
+          setVideoOn(false);
+          setMediaStatus('ready');
+          console.error('Camera access denied. Audio-only mode.');
+        } catch (e2) {
+          console.error('Failed to start audio-only:', e2);
+          setError('Unable to access camera/microphone');
+          setMediaStatus('error');
+        }
+      }
+    };
+
+    startMedia();
+
+    return () => {
+      mediaStreamRef.current?.getTracks().forEach(t => t.stop());
+    };
+  }, []);
+
+  // Fetch questions on mount
+  useEffect(() => {
+    const fetchQuestions = async () => {
+      try {
+        console.log('[QASession] Fetching questions for', sessionId);
+        console.log('[QASession] Loading state before fetch:', loading);
+        
+        const response = await qaService.getQuestions(sessionId);
+        console.log('[QASession] Response:', response);
+        
+        if (response.success && response.data?.questions) {
+          setQuestions(response.data.questions);
+          console.log('[QASession] Loaded', response.data.questions.length, 'questions');
+          console.log('[QASession] Questions set:', response.data.questions);
+        } else {
+          console.log('[QASession] No questions in response, using fallback');
+          // Fallback to hardcoded questions if service fails
+          const fallbackQuestions = [
+            {
+              id: 1,
+              agent_id: 1,
+              agent_name: "Sarah",
+              question_text: "Can you explain the main concept you just covered in simpler terms?",
+              user_response: null,
+              response_evaluation: null,
+              asked_at: new Date().toISOString(),
+              answered_at: null,
+            },
+            {
+              id: 2,
+              agent_id: 2,
+              agent_name: "Alex",
+              question_text: "How does this relate to real-world applications that students might encounter?",
+              user_response: null,
+              response_evaluation: null,
+              asked_at: new Date().toISOString(),
+              answered_at: null,
+            },
+            {
+              id: 3,
+              agent_id: 3,
+              agent_name: "Jordan",
+              question_text: "What should students focus on when studying this material for an exam?",
+              user_response: null,
+              response_evaluation: null,
+              asked_at: new Date().toISOString(),
+              answered_at: null,
+            },
+          ];
+          setQuestions(fallbackQuestions);
+          console.log('[QASession] Using fallback questions:', fallbackQuestions.length);
+        }
+      } catch (err) {
+        console.error('[QASession] Failed to fetch questions:', err);
+        console.log('[QASession] Using fallback questions due to error');
+        // Use fallback questions even if there's an error
+        const fallbackQuestions = [
+          {
+            id: 1,
+            agent_id: 1,
+            agent_name: "Sarah",
+            question_text: "Can you explain the main concept you just covered in simpler terms?",
+            user_response: null,
+            response_evaluation: null,
+            asked_at: new Date().toISOString(),
+            answered_at: null,
+          },
+          {
+            id: 2,
+            agent_id: 2,
+            agent_name: "Alex",
+            question_text: "How does this relate to real-world applications that students might encounter?",
+            user_response: null,
+            response_evaluation: null,
+            asked_at: new Date().toISOString(),
+            answered_at: null,
+          },
+          {
+            id: 3,
+            agent_id: 3,
+            agent_name: "Jordan",
+            question_text: "What should students focus on when studying this material for an exam?",
+            user_response: null,
+            response_evaluation: null,
+            asked_at: new Date().toISOString(),
+            answered_at: null,
+          },
+        ];
+        setQuestions(fallbackQuestions);
+      } finally {
+        console.log('[QASession] Setting loading to false');
+        setLoading(false);
+      }
+    };
+
+    console.log('[QASession] Starting to fetch questions...');
+    fetchQuestions();
+  }, [sessionId]);
+
+  // Speak question when it changes
+  useEffect(() => {
+    if (questions.length > 0 && currentQuestionIndex < questions.length) {
+      // Small delay to ensure UI renders first
+      setTimeout(() => speakQuestion(questions[currentQuestionIndex]), 500);
+    }
+  }, [currentQuestionIndex, questions]);
+
+  // Ensure camera stream is maintained across question transitions
+  useEffect(() => {
+    if (mediaStreamRef.current && camVideoRef.current && mediaStatus === 'ready') {
+      // Re-assign the stream to ensure it's still connected
+      camVideoRef.current.srcObject = mediaStreamRef.current;
+      camVideoRef.current.play().catch(console.error);
+    }
+  }, [currentQuestionIndex, mediaStatus]);
+
+  const speakQuestion = useCallback((question: Question) => {
+    if (window.speechSynthesis.speaking) {
+      window.speechSynthesis.cancel();
+    }
+
+    const utterance = new SpeechSynthesisUtterance(question.question_text);
+    utterance.rate = 0.9;
+    utterance.pitch = 1;
+    utterance.volume = 1;
+
+    utterance.onstart = () => setIsSpeaking(true);
+    utterance.onend = () => setIsSpeaking(false);
+    utterance.onerror = () => setIsSpeaking(false);
+
+    speechSynthRef.current = utterance;
+    window.speechSynthesis.speak(utterance);
+  }, []);
+
+  const startRecording = async () => {
+    try {
+      // Use Web Speech API directly for real-time transcription
+      if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+        const SpeechRecognition = (window as any).webkitSpeechRecognition || (window as any).SpeechRecognition;
+        const recognition = new SpeechRecognition();
+        
+        recognition.continuous = true; // Keep listening until manually stopped
+        recognition.interimResults = true; // Show interim results
+        recognition.lang = 'en-US';
+        
+        let fullTranscript = '';
+        
+        recognition.onstart = () => {
+          setIsRecording(true);
+          setError(null);
+          setRecordedResponse(''); // Clear previous response
+          console.log('Speech recognition started');
+        };
+        
+        recognition.onresult = (event: any) => {
+          let interimTranscript = '';
+          let finalTranscript = '';
+          
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const transcript = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+              finalTranscript += transcript;
+            } else {
+              interimTranscript += transcript;
+            }
+          }
+          
+          // Update the full transcript
+          fullTranscript = finalTranscript + interimTranscript;
+          setRecordedResponse(fullTranscript);
+          console.log('Transcribed:', fullTranscript);
+        };
+        
+        recognition.onerror = (event: any) => {
+          console.error('Speech recognition error:', event.error);
+          if (event.error !== 'no-speech') {
+            setIsRecording(false);
+            setError('Speech recognition failed. Please try again.');
+          }
+        };
+        
+        recognition.onend = () => {
+          // Don't automatically stop recording - only stop when user clicks stop
+          console.log('Speech recognition ended, but continuing to listen...');
+          if (isRecording) {
+            // Restart recognition to keep listening after a short delay
+            setTimeout(() => {
+              if (isRecording) {
+                try {
+                  recognition.start();
+                } catch (e) {
+                  console.log('Recognition restart failed:', e);
+                  // If restart fails, stop recording
+                  setIsRecording(false);
+                  setError('Speech recognition stopped unexpectedly');
+                }
+              }
+            }, 100);
+          }
+        };
+        
+        mediaRecorderRef.current = recognition;
+        recognition.start();
+      } else {
+        // Fallback to manual input if speech recognition not available
+        const manualResponse = prompt('Speech recognition not supported. Please type your response:');
+        if (manualResponse) {
+          setRecordedResponse(manualResponse);
+        }
+      }
+    } catch (err) {
+      console.error('Failed to start recording:', err);
+      setError('Failed to start recording');
+    }
+  };
+
+  const stopRecording = () => {
+    if (mediaRecorderRef.current && isRecording) {
+      // Check if it's speech recognition or media recorder
+      if (typeof mediaRecorderRef.current.stop === 'function') {
+        mediaRecorderRef.current.stop();
+      }
+      setIsRecording(false);
+    }
+  };
+
+  // Camera control functions
+  const handleToggleVideo = async () => {
+    const stream = mediaStreamRef.current;
+    if (!stream) return;
+
+    if (videoOn) {
+      // Turn off video
+      stream.getVideoTracks().forEach(track => {
+        track.stop();
+        stream.removeTrack(track);
+      });
+      setVideoOn(false);
+      if (camVideoRef.current) {
+        camVideoRef.current.srcObject = null;
+      }
+    } else {
+      // Turn on video
+      try {
+        const videoStream = await navigator.mediaDevices.getUserMedia({ 
+          video: true, 
+          audio: false 
+        });
+        const [videoTrack] = videoStream.getVideoTracks();
+        
+        if (videoTrack) {
+          stream.addTrack(videoTrack);
+          
+          if (camVideoRef.current) {
+            camVideoRef.current.srcObject = stream;
+            await camVideoRef.current.play().catch(() => {});
+          }
+          
+          setVideoOn(true);
+        }
+      } catch (e) {
+        console.error('Failed to enable camera:', e);
+        setError('Failed to enable camera');
+      }
+    }
+  };
+
+  const handleToggleMute = () => {
+    const stream = mediaStreamRef.current;
+    if (!stream) return;
+    
+    stream.getAudioTracks().forEach(track => {
+      track.enabled = !track.enabled;
+    });
+    setMuted(!muted);
+  };
+
+  const submitResponse = async () => {
+    if (!recordedResponse.trim()) {
+      setError('Please record a response first');
+      return;
+    }
+
+    const currentQuestion = questions[currentQuestionIndex];
+    
+    setIsSubmitting(true);
+    setError(null);
+    
+    try {
+      console.log('[QASession] Submitting answer for question', currentQuestion.id);
+      
+      const response = await qaService.submitAnswer(sessionId, {
+        question_id: currentQuestion.id,
+        user_response: recordedResponse
+      });
+      
+      console.log('[QASession] Answer submitted:', response);
+      
+      if (response.success) {
+        toast({
+          title: "Answer Submitted",
+          description: `Score: ${response.data?.evaluation?.score || 'N/A'}/100`,
+        });
+        
+        // Move to next question or complete
+        if (currentQuestionIndex < questions.length - 1) {
+          setCurrentQuestionIndex(prev => prev + 1);
+          setRecordedResponse('');
+        } else {
+          // All questions answered
+          toast({
+            title: "Q&A Complete!",
+            description: "Great job! Ready to view your results.",
+          });
+          onComplete();
+        }
+      }
+    } catch (err) {
+      console.error('[QASession] Failed to submit response:', err);
+      setError('Failed to submit response. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const skipQuestion = () => {
+    if (currentQuestionIndex < questions.length - 1) {
+      setCurrentQuestionIndex(prev => prev + 1);
+      setRecordedResponse('');
+      setError(null);
+    } else {
+      onComplete();
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Card className="p-8 animate-fade-in">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+            <p className="text-muted-foreground">Preparing Q&A session...</p>
+          </div>
+        </Card>
+      </div>
+    );
+  }
+
+  if (error && questions.length === 0) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Card className="p-8 animate-fade-in border-destructive">
+          <div className="text-center">
+            <p className="text-destructive font-medium mb-4">{error}</p>
+            <Button onClick={onComplete} variant="outline">
+              Continue to Results
+            </Button>
+          </div>
+        </Card>
+      </div>
+    );
+  }
+
+  if (questions.length === 0) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Card className="p-8 animate-fade-in">
+          <div className="text-center">
+            <p className="text-muted-foreground mb-4">No questions available.</p>
+            <p className="text-xs text-muted-foreground mb-4">
+              Debug: loading={loading.toString()}, error={error || 'none'}, questions={questions.length}
+            </p>
+            <Button onClick={onComplete}>
+              Continue to Results
+            </Button>
+          </div>
+        </Card>
+      </div>
+    );
+  }
+
+  const currentQuestion = questions[currentQuestionIndex];
+
+  return (
+    <div className="min-h-screen bg-background">
+      <div className="container mx-auto px-4 py-8 max-w-4xl">
+        {/* Header */}
+        <div className="text-center mb-8">
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+          >
+            <h1 className="text-3xl font-display font-bold bg-gradient-primary bg-clip-text text-transparent mb-2">
+              Student Q&A Session
+            </h1>
+            <p className="text-muted-foreground">
+              Answer questions from AI students to complete your session
+            </p>
+          </motion.div>
+        </div>
+
+        {/* Progress */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.1 }}
+          className="mb-8"
+        >
+          <div className="flex items-center justify-between text-sm mb-2">
+            <span className="font-medium">
+              Question {currentQuestionIndex + 1} of {questions.length}
+            </span>
+            <span className="text-muted-foreground">
+              {Math.round(((currentQuestionIndex + 1) / questions.length) * 100)}% Complete
+            </span>
+          </div>
+
+          {/* Progress Bar */}
+          <div className="w-full bg-muted rounded-full h-2">
+            <motion.div
+              className="bg-primary h-2 rounded-full"
+              initial={{ width: 0 }}
+              animate={{ width: `${((currentQuestionIndex + 1) / questions.length) * 100}%` }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+            />
+          </div>
+        </motion.div>
+
+        {/* Main Q&A Card */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={currentQuestionIndex}
+            initial={{ opacity: 0, x: 50 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -50 }}
+            transition={{ duration: 0.3 }}
+          >
+            <Card className="overflow-hidden border-2 border-primary/20">
+              {/* Video Grid - Student and Teacher */}
+              <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 p-4">
+                {/* Student "Video" Box - Like Zoom participant */}
+                <div className="relative bg-gradient-to-br from-primary/10 to-secondary/10 aspect-video flex items-center justify-center rounded-lg">
+                  {/* Student Avatar Circle */}
+                  <div className="w-32 h-32 rounded-full bg-primary flex items-center justify-center text-primary-foreground">
+                    <span className="text-5xl font-bold">
+                      {currentQuestion.agent_name.charAt(0)}
+                    </span>
+                  </div>
+                  
+                  {/* Student Name Tag (bottom left, like Zoom) */}
+                  <div className="absolute bottom-2 left-2 bg-black/70 text-white px-3 py-1 rounded text-sm flex items-center gap-2">
+                    {isSpeaking && (
+                      <Volume2 className="w-4 h-4 animate-pulse text-green-400" />
+                    )}
+                    <span>{currentQuestion.agent_name}</span>
+                    {isSpeaking && <span className="text-green-400">(speaking...)</span>}
+                  </div>
+
+                  {/* Replay button (top right) */}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => speakQuestion(currentQuestion)}
+                    disabled={isSpeaking}
+                    className="absolute top-2 right-2 bg-black/50 hover:bg-black/70 text-white"
+                  >
+                    <RotateCcw className="w-4 h-4" />
+                  </Button>
+                </div>
+
+                {/* Teacher Camera */}
+                <div className="relative bg-black rounded-lg aspect-video overflow-hidden">
+                  {mediaStatus === 'initializing' && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-muted">
+                      <div className="text-center">
+                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-2"></div>
+                        <p className="text-sm text-muted-foreground">Starting camera...</p>
+                      </div>
+                    </div>
+                  )}
+                  
+                  {mediaStatus === 'error' && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-muted">
+                      <div className="text-center">
+                        <VideoOff className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
+                        <p className="text-sm text-muted-foreground mb-2">Camera unavailable</p>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={async () => {
+                            setMediaStatus('initializing');
+                            setError(null);
+                            
+                            try {
+                              const stream = await navigator.mediaDevices.getUserMedia({ 
+                                video: true, 
+                                audio: true 
+                              });
+                              
+                              mediaStreamRef.current = stream;
+                              
+                              if (camVideoRef.current) {
+                                camVideoRef.current.srcObject = stream;
+                                await camVideoRef.current.play().catch(() => {});
+                                setMediaStatus('ready');
+                                setVideoOn(true);
+                              }
+                            } catch (err) {
+                              console.error('Retry failed:', err);
+                              setError('Camera retry failed. Please check permissions.');
+                              setMediaStatus('error');
+                            }
+                          }}
+                        >
+                          Retry Camera
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                  
+                  {mediaStatus === 'ready' && (
+                    <>
+                      <video
+                        ref={camVideoRef}
+                        autoPlay
+                        playsInline
+                        muted
+                        className={`w-full h-full object-cover transition-opacity duration-300 ${!videoOn ? 'opacity-20' : 'opacity-100'}`}
+                        style={{ 
+                          backgroundColor: '#000',
+                          transform: 'scaleX(-1)' // Mirror the video like a selfie camera
+                        }}
+                        onLoadedMetadata={() => {
+                          console.log('Video metadata loaded');
+                          if (camVideoRef.current) {
+                            console.log('Video dimensions:', camVideoRef.current.videoWidth, 'x', camVideoRef.current.videoHeight);
+                          }
+                        }}
+                        onCanPlay={() => {
+                          console.log('Video can play');
+                        }}
+                        onPlaying={() => {
+                          console.log('Video is playing');
+                        }}
+                        onError={(e) => {
+                          console.error('Video error:', e);
+                          setError('Camera error occurred');
+                        }}
+                        onLoadStart={() => {
+                          console.log('Video load started');
+                        }}
+                      />
+                      
+                      {!videoOn && (
+                        <div className="absolute inset-0 flex items-center justify-center bg-muted">
+                          <div className="text-center">
+                            <VideoOff className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
+                            <p className="text-sm text-muted-foreground">Camera off</p>
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  )}
+                  
+                  {/* Teacher Name Tag */}
+                  <div className="absolute bottom-2 left-2 bg-black/70 text-white px-3 py-1 rounded text-sm flex items-center gap-2">
+                    <span>You</span>
+                    {isRecording && (
+                      <div className="flex items-center gap-1">
+                        <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
+                        <span className="text-red-400 text-xs">REC</span>
+                      </div>
+                    )}
+                    {videoOn && mediaStatus === 'ready' && (
+                      <div className="flex items-center gap-1">
+                        <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                        <span className="text-green-400 text-xs">LIVE</span>
+                      </div>
+                    )}
+                  </div>
+                  
+                  {/* Camera Controls */}
+                  <div className="absolute top-2 right-2 flex gap-2">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={handleToggleVideo}
+                      className="bg-black/50 hover:bg-black/70 text-white"
+                    >
+                      {videoOn ? <Video className="w-4 h-4" /> : <VideoOff className="w-4 h-4" />}
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={handleToggleMute}
+                      className="bg-black/50 hover:bg-black/70 text-white"
+                    >
+                      {muted ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+                    </Button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Question Text */}
+              <div className="p-6 bg-card">
+                <div className="mb-6">
+                  <h3 className="text-lg font-semibold mb-2">Question:</h3>
+                  <p className="text-lg leading-relaxed bg-muted/50 rounded-lg p-4">
+                    "{currentQuestion.question_text}"
+                  </p>
+                </div>
+
+                {/* Response Input */}
+                {recordedResponse && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    className="bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-900 rounded-lg p-4 mb-6"
+                  >
+                    <p className="text-sm font-medium text-green-900 dark:text-green-100 mb-2">Your Response:</p>
+                    <p className="text-sm text-green-800 dark:text-green-200">{recordedResponse}</p>
+                  </motion.div>
+                )}
+
+                {error && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    className="bg-destructive/10 border border-destructive/30 rounded-lg p-4 mb-6"
+                  >
+                    <p className="text-sm text-destructive">{error}</p>
+                  </motion.div>
+                )}
+
+                {/* Control Buttons */}
+                <div className="flex items-center gap-3">
+                  <Button
+                    onClick={isRecording ? stopRecording : startRecording}
+                    variant={isRecording ? 'destructive' : 'default'}
+                    className="flex-1"
+                    size="lg"
+                  >
+                    {isRecording ? (
+                      <>
+                        <MicOff className="w-5 h-5 mr-2" />
+                        Stop Recording
+                      </>
+                    ) : (
+                      <>
+                        <Mic className="w-5 h-5 mr-2" />
+                        Record Answer
+                      </>
+                    )}
+                  </Button>
+
+                  <Button
+                    onClick={submitResponse}
+                    disabled={!recordedResponse || isSubmitting}
+                    variant="default"
+                    className="flex-1"
+                    size="lg"
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
+                        Submitting...
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircle className="w-5 h-5 mr-2" />
+                        {currentQuestionIndex < questions.length - 1 ? 'Submit & Next' : 'Submit & Finish'}
+                      </>
+                    )}
+                  </Button>
+
+                  <Button
+                    variant="ghost"
+                    onClick={skipQuestion}
+                    disabled={isSubmitting}
+                    size="lg"
+                  >
+                    <SkipForward className="w-5 h-5" />
+                  </Button>
+                </div>
+              </div>
+            </Card>
+          </motion.div>
+        </AnimatePresence>
+
+        {/* Hint */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.5, delay: 0.3 }}
+          className="text-center text-sm text-muted-foreground mt-6"
+        >
+          <p>💡 Take your time to think through your response before recording</p>
+        </motion.div>
+      </div>
+    </div>
+  );
+};
