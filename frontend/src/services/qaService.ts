@@ -115,5 +115,37 @@ export const qaService = {
       success: true,
       data: { evaluation }
     };
+  },
+
+  // Save all Q&A answers to the database
+  async saveQAAnswers(sessionId: string, questionsWithAnswers: any[]): Promise<{ success: boolean }> {
+    try {
+      console.log(`[qaService] Saving Q&A answers for session ${sessionId}`);
+      
+      const response = await fetch(`${API_BASE_URL}/api/sessions/${sessionId}/qa-answers`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ questions_with_answers: questionsWithAnswers })
+      });
+
+      if (!response.ok) {
+        throw new Error(`Failed to save answers: ${response.statusText}`);
+      }
+
+      const data = await response.json();
+      console.log('[qaService] Answers saved:', data);
+
+      return {
+        success: true
+      };
+      
+    } catch (error) {
+      console.error('[qaService] Error saving answers:', error);
+      return {
+        success: false
+      };
+    }
   }
 };

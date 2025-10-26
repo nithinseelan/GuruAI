@@ -134,7 +134,8 @@ async def process_session(
             "feedback_positive": analysis["feedback_positive"],
             "feedback_improve": analysis["feedback_improve"],
             "student_questions": analysis["student_questions"],
-            "practice_questions": analysis.get("practice_questions", [])  # NEW: Store practice questions
+            "practice_questions": analysis.get("practice_questions", []),
+            "transcript": analysis.get("transcript", "")  # Store the transcript
         }
         
         res = sb.table(table_sessions).update(update_data).eq("id", session_id).execute()
@@ -210,6 +211,51 @@ async def get_transcript(
         raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/{session_id}/qa-answers")
+async def save_qa_answers(
+    session_id: str,
+    payload: dict,
+    authorization: str | None = Header(default=None)
+) -> Any:
+    """
+    Save the user's answers to practice questions
+    
+    This endpoint saves what the user said when answering each practice question
+    during the Q&A session.
+    """
+    try:
+        questions_with_answers = payload.get("questions_with_answers", [])
+        
+        if not questions_with_answers:
+            raise HTTPException(status_code=400, detail="No answers provided")
+        
+        sb = get_supabase()
+        if authorization and authorization.lower().startswith("bearer "):
+            token = authorization.split(" ", 1)[1]
+            sb.postgrest.auth(token)
+        
+        # Update the practice_questions in the database to include user answers
+        res = sb.table(table_sessions).update({
+            "practice_questions": questions_with_answers
+        }).eq("id", session_id).execute()
+        
+        if not res.data:
+            raise HTTPException(status_code=400, detail="Failed to save answers")
+        
+        print(f"✅ Saved {len(questions_with_answers)} Q&A answers for session {session_id}")
+        
+        return {
+            "success": True,
+            "message": "Answers saved successfully",
+            "answers_count": len(questions_with_answers)
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to save answers: {str(e)}")
 
 
 @router.get("/{session_id}/questions")

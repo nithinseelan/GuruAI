@@ -22,6 +22,8 @@ interface SessionData {
   feedback_positive: string[];
   feedback_improve: string[];
   student_questions: any;
+  practice_questions: any; // AI-generated questions for Q&A practice
+  transcript?: string; // Transcript of what was said in the lecture
   created_at: string;
 }
 
@@ -195,10 +197,11 @@ const Results = () => {
 
           {/* Feedback Tabs */}
           <Tabs defaultValue="strengths" className="space-y-4">
-            <TabsList className="grid w-full grid-cols-3">
+            <TabsList className="grid w-full grid-cols-4">
               <TabsTrigger value="strengths">Strengths</TabsTrigger>
               <TabsTrigger value="improvements">Improvements</TabsTrigger>
-              <TabsTrigger value="questions">Q&A Review</TabsTrigger>
+              <TabsTrigger value="transcript">Transcript</TabsTrigger>
+              <TabsTrigger value="questions">Practice Questions</TabsTrigger>
             </TabsList>
 
             <TabsContent value="strengths" className="space-y-4">
@@ -241,25 +244,77 @@ const Results = () => {
               </Card>
             </TabsContent>
 
+            <TabsContent value="transcript" className="space-y-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Lecture Transcript</CardTitle>
+                  <CardDescription>
+                    What you said during your lecture session
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {session.transcript ? (
+                    <div className="bg-muted/50 rounded-lg p-4">
+                      <p className="text-sm leading-relaxed whitespace-pre-wrap">
+                        {session.transcript}
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="py-8 text-center text-muted-foreground">
+                      <p>No transcript available for this session.</p>
+                      <p className="text-xs mt-2">
+                        Transcripts are generated automatically when you record a lecture.
+                      </p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+
             <TabsContent value="questions" className="space-y-4">
-              {session.student_questions && session.student_questions.length > 0 ? (
+              {session.practice_questions && session.practice_questions.length > 0 ? (
                 <div className="grid gap-4">
-                  {session.student_questions.map((qa: any) => (
-                    <QuestionCard
-                      key={qa.id || Math.random()}
-                      question={{
-                        id: qa.id || String(Math.random()),
-                        question: qa.question,
-                        teacher_answer: qa.teacher_answer,
-                        ai_review: qa.ai_review,
-                      }}
-                    />
+                  {session.practice_questions.map((qa: any, index: number) => (
+                    <Card key={index}>
+                      <CardHeader>
+                        <CardTitle className="text-lg">Question {index + 1}</CardTitle>
+                        <CardDescription className="text-base">{qa.question}</CardDescription>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                        <div>
+                          <Badge variant="outline" className="mb-2">
+                            {qa.type || 'Question'}
+                          </Badge>
+                          <Badge variant="secondary" className="ml-2">
+                            {qa.difficulty || 'intermediate'}
+                          </Badge>
+                        </div>
+                        
+                        {qa.user_answer ? (
+                          <div className="bg-muted/50 rounded-lg p-4 border-l-4 border-primary">
+                            <p className="text-sm font-medium mb-2 text-primary">Your Answer:</p>
+                            <p className="text-sm leading-relaxed whitespace-pre-wrap">
+                              {qa.user_answer}
+                            </p>
+                          </div>
+                        ) : (
+                          <div className="bg-muted/30 rounded-lg p-4 border-l-4 border-muted">
+                            <p className="text-sm text-muted-foreground italic">
+                              This question was skipped during the Q&A session.
+                            </p>
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
                   ))}
                 </div>
               ) : (
                 <Card>
                   <CardContent className="py-12 text-center">
-                    <p className="text-muted-foreground">No questions were asked during this session.</p>
+                    <p className="text-muted-foreground">No practice questions were generated for this session.</p>
+                    <p className="text-sm text-muted-foreground mt-2">
+                      Practice questions are generated automatically when you complete a recording.
+                    </p>
                   </CardContent>
                 </Card>
               )}

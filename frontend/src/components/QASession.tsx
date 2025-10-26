@@ -27,6 +27,7 @@ export const QASession: React.FC<QASessionProps> = ({ sessionId, onComplete }) =
   const [videoOn, setVideoOn] = useState(true);
   const [muted, setMuted] = useState(false);
   const [mediaStatus, setMediaStatus] = useState<'initializing' | 'ready' | 'error'>('initializing');
+  const [answers, setAnswers] = useState<Record<number, string>>({}); // Track all answers
   const { toast } = useToast();
   
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -372,33 +373,50 @@ export const QASession: React.FC<QASessionProps> = ({ sessionId, onComplete }) =
     setError(null);
     
     try {
-      console.log('[QASession] Submitting answer for question', currentQuestion.id);
+      // Save the answer locally
+      const updatedAnswers = {
+        ...answers,
+        [currentQuestionIndex]: recordedResponse
+      };
+      setAnswers(updatedAnswers);
       
-      const response = await qaService.submitAnswer(sessionId, {
-        question_id: currentQuestion.id,
-        user_response: recordedResponse
+      console.log('[QASession] Answer saved for question', currentQuestionIndex);
+      
+      toast({
+        title: "Answer Recorded",
+        description: "Moving to next question...",
       });
       
-      console.log('[QASession] Answer submitted:', response);
-      
-      if (response.success) {
+      // Move to next question or complete
+      if (currentQuestionIndex < questions.length - 1) {
+        setCurrentQuestionIndex(prev => prev + 1);
+        setRecordedResponse('');
+      } else {
+        // All questions answered - save to database
+        console.log('[QASession] All answers collected, saving to database...');
+        
+        // Combine questions with their answers
+        const questionsWithAnswers = questions.map((q, index) => ({
+          question: q.question_text,
+          type: q.type || 'question',
+          difficulty: q.difficulty || 'intermediate',
+          user_answer: updatedAnswers[index] || ''
+        }));
+        
+        // Save to database
+        try {
+          await qaService.saveQAAnswers(sessionId, questionsWithAnswers);
+          console.log('[QASession] Answers saved successfully');
+        } catch (saveError) {
+          console.error('[QASession] Failed to save answers:', saveError);
+        }
+        
         toast({
-          title: "Answer Submitted",
-          description: `Score: ${response.data?.evaluation?.score || 'N/A'}/100`,
+          title: "Q&A Complete!",
+          description: "Great job! Your answers have been saved.",
         });
         
-        // Move to next question or complete
-        if (currentQuestionIndex < questions.length - 1) {
-          setCurrentQuestionIndex(prev => prev + 1);
-          setRecordedResponse('');
-        } else {
-          // All questions answered
-          toast({
-            title: "Q&A Complete!",
-            description: "Great job! Ready to view your results.",
-          });
-          onComplete();
-        }
+        onComplete();
       }
     } catch (err) {
       console.error('[QASession] Failed to submit response:', err);
