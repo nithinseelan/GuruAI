@@ -142,11 +142,11 @@ class AudioProcessor:
             SCORING GUIDELINES (0–100):
 
             - **Clarity (0–100)**: How clear and understandable the explanations are.
-            - 90–100: Extremely clear explanations; concepts well defined, terms explained naturally.
-            - 80–89: Mostly clear with minor ambiguities.
-            - 70–79: Understandable but sometimes confusing or too dense.
-            - 60–69: Frequently unclear or overly technical.
-            - <60: Lacks clarity; explanations are hard to follow.
+            - 90–100: Extremely clear; precise language, well-defined concepts, and minimal filler words.
+            - 80–89: Mostly clear; occasional filler words ("like," "um," "uh") or vague phrasing but still understandable.
+            - 70–79: Frequent filler words or casual speech reduce clarity and confidence.
+            - 60–69: Explanations often unclear, repetitive, or filled with hesitations.
+            - <60: Hard to follow; excessive fillers, fragmented phrasing, or confusing explanations.
 
             - **Engagement (0–100)**: How effectively the teacher maintains audience attention and interest.
             - 90–100: Highly engaging, uses energy, tone, and rhetorical variety.
@@ -174,6 +174,8 @@ class AudioProcessor:
 
             EVALUATION INSTRUCTIONS:
             - Focus on *teaching and communication quality*, not punctuation errors.
+            - **Negatively score frequent filler words, repeated "likes," "ums," "uhs," or overly casual phrases** — they may sound conversational but reduce professionalism and clarity.
+            - Do *not* interpret filler words as signs of engagement or relatability; only genuine expressiveness, tone control, and student-centered examples count as engaging.
             - Be evidence-based — refer to patterns or moments implied in the transcript (e.g., “the speaker repeatedly rephrased key terms,” “long uninterrupted segments reduced engagement”).
             - Strengths should highlight what the teacher did *effectively* and why it worked.
             - Improvements should be *specific, constructive, and realistic* (avoid generic advice like “be clearer”).
