@@ -204,8 +204,8 @@ class AudioProcessor:
                 "questions": [
                     {
                         "question": "<natural student question>",
-                        "type": "clarification" | "understanding" | "application" | "example",
-                        "difficulty": "basic" | "intermediate" | "advanced"
+                        "type": "Clarification" | "Understanding" | "Application" | "Example",
+                        "difficulty": "Beginner" | "Intermediate" | "Advanced"
                     }
                 ]
             }"""
@@ -283,7 +283,7 @@ class AudioProcessor:
             questions_with_answers: List of questions with teacher responses
             
         Returns:
-            Dictionary containing responses score and feedback
+            Dictionary containing responses score, overall feedback, and per-question feedback
         """
         try:
             if not questions_with_answers or len(questions_with_answers) == 0:
@@ -291,10 +291,11 @@ class AudioProcessor:
                     "responses_score": 0,
                     "responses_feedback": ["No Q&A responses to evaluate"],
                     "responses_strengths": [],
-                    "responses_improvements": ["Complete the Q&A session to receive a responses score"]
+                    "responses_improvements": ["Complete the Q&A session to receive a responses score"],
+                    "question_feedback": []
                 }
             
-            # Create evaluation prompt
+            # Create evaluation prompt for overall assessment
             system_prompt = """You are an expert teaching coach evaluating how well a teacher responds to student questions.
             Analyze the teacher's responses and provide a comprehensive evaluation.
             
@@ -303,7 +304,17 @@ class AudioProcessor:
                 "responses_score": <number 0-100>,
                 "responses_feedback": [<3-5 specific observations about response quality>],
                 "responses_strengths": [<2-4 specific positive aspects>],
-                "responses_improvements": [<2-4 specific actionable suggestions>]
+                "responses_improvements": [<2-4 specific actionable suggestions>],
+                "question_feedback": [
+                    {
+                        "question": "<the original question>",
+                        "response": "<the teacher's response>",
+                        "score": <0-100>,
+                        "feedback": "<specific feedback for this response>",
+                        "strengths": ["<strength 1>", "<strength 2>"],
+                        "improvements": ["<improvement 1>", "<improvement 2>"]
+                    }
+                ]
             }
             
             Scoring guidelines (0-100):
@@ -319,7 +330,9 @@ class AudioProcessor:
             - Engagement and enthusiasm
             - Structure and organization of responses
             - Appropriateness for student level
-            - Encouragement and positive reinforcement"""
+            - Encouragement and positive reinforcement
+            - Directness in addressing the question
+            - Use of teaching techniques (Socratic method, scaffolding, etc.)"""
             
             # Format the Q&A data for analysis
             qa_text = ""
@@ -337,18 +350,22 @@ class AudioProcessor:
                 ],
                 response_format={"type": "json_object"},
                 temperature=0.7,
-                max_tokens=1500
+                max_tokens=2500
             )
             
             # Parse the JSON response
             evaluation = json.loads(response.choices[0].message.content)
             
             # Validate the response structure
-            required_keys = ["responses_score", "responses_feedback", "responses_strengths", "responses_improvements"]
+            required_keys = ["responses_score", "responses_feedback", "responses_strengths", "responses_improvements", "question_feedback"]
             
             for key in required_keys:
                 if key not in evaluation:
                     raise ValueError(f"Missing required key in Q&A evaluation: {key}")
+            
+            # Ensure question_feedback is a list
+            if not isinstance(evaluation["question_feedback"], list):
+                evaluation["question_feedback"] = []
             
             return evaluation
             

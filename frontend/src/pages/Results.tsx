@@ -11,6 +11,15 @@ import FloatingHeader from "@/components/FloatingHeader";
 import { ScoreCard } from "@/components/ScoreCard";
 import { QuestionCard } from "@/components/QuestionCard";
 
+interface QuestionFeedback {
+  question: string;
+  response: string;
+  score: number;
+  feedback: string;
+  strengths: string[];
+  improvements: string[];
+}
+
 interface SessionData {
   id: string;
   title: string;
@@ -24,6 +33,7 @@ interface SessionData {
   feedback_improve: string[];
   student_questions: any;
   practice_questions: any; // AI-generated questions for Q&A practice
+  question_feedback: QuestionFeedback[] | null; // AI feedback for each Q&A response
   transcript?: string; // Transcript of what was said in the lecture
   created_at: string;
 }
@@ -284,40 +294,106 @@ const Results = () => {
 
             <TabsContent value="questions" className="space-y-4">
               {session.practice_questions && session.practice_questions.length > 0 ? (
-                <div className="grid gap-4">
-                  {session.practice_questions.map((qa: any, index: number) => (
-                    <Card key={index}>
-                      <CardHeader>
-                        <CardTitle className="text-lg">Question {index + 1}</CardTitle>
-                        <CardDescription className="text-base">{qa.question}</CardDescription>
-                      </CardHeader>
-                      <CardContent className="space-y-4">
-                        <div>
-                          <Badge variant="outline" className="mb-2">
-                            {qa.type || 'Question'}
-                          </Badge>
-                          <Badge variant="secondary" className="ml-2">
-                            {qa.difficulty || 'intermediate'}
-                          </Badge>
-                        </div>
-                        
-                        {qa.user_answer ? (
-                          <div className="bg-muted/50 rounded-lg p-4 border-l-4 border-primary">
-                            <p className="text-sm font-medium mb-2 text-primary">Your Answer:</p>
-                            <p className="text-sm leading-relaxed whitespace-pre-wrap">
-                              {qa.user_answer}
-                            </p>
+                <div className="space-y-6">
+                  {session.practice_questions.map((qa: any, index: number) => {
+                    // Find corresponding feedback for this question
+                    const feedback = session.question_feedback?.find((f: QuestionFeedback) => 
+                      f.question === qa.question
+                    );
+                    
+                    return (
+                      <Card key={index} className="border-l-4 border-primary/20">
+                        <CardHeader>
+                          <div className="flex items-start justify-between">
+                            <div className="flex-1">
+                              <CardTitle className="text-lg">Question {index + 1}</CardTitle>
+                              <CardDescription className="text-base mt-1">{qa.question}</CardDescription>
+                            </div>
+                            {feedback && (
+                              <div className="ml-4 text-right">
+                                <div className="text-2xl font-bold text-primary">{feedback.score}%</div>
+                                <p className="text-xs text-muted-foreground">Response Score</p>
+                              </div>
+                            )}
                           </div>
-                        ) : (
-                          <div className="bg-muted/30 rounded-lg p-4 border-l-4 border-muted">
-                            <p className="text-sm text-muted-foreground italic">
-                              This question was skipped during the Q&A session.
-                            </p>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                          <div className="flex flex-wrap gap-2">
+                            <Badge variant="outline">
+                              {qa.type || 'Question'}
+                            </Badge>
+                            <Badge variant="secondary">
+                              {qa.difficulty || 'intermediate'}
+                            </Badge>
+                            {feedback && (
+                              <Badge variant={feedback.score >= 80 ? "default" : feedback.score >= 60 ? "secondary" : "destructive"}>
+                                {feedback.score >= 80 ? "Excellent" : feedback.score >= 60 ? "Good" : "Needs Improvement"}
+                              </Badge>
+                            )}
                           </div>
-                        )}
-                      </CardContent>
-                    </Card>
-                  ))}
+                          
+                          {qa.user_answer ? (
+                            <div className="space-y-4">
+                              <div className="bg-muted/50 rounded-lg p-4 border-l-4 border-primary">
+                                <p className="text-sm font-medium mb-2 text-primary">Your Answer:</p>
+                                <p className="text-sm leading-relaxed whitespace-pre-wrap">
+                                  {qa.user_answer}
+                                </p>
+                              </div>
+                              
+                              {feedback && (
+                                <div className="space-y-4">
+                                  {/* AI Feedback */}
+                                  <div className="bg-blue-50 dark:bg-blue-950/30 rounded-lg p-4 border-l-4 border-blue-500">
+                                    <p className="text-sm font-medium mb-2 text-blue-900 dark:text-blue-100">AI Feedback:</p>
+                                    <p className="text-sm leading-relaxed text-blue-800 dark:text-blue-200">
+                                      {feedback.feedback}
+                                    </p>
+                                  </div>
+                                  
+                                  {/* Strengths */}
+                                  {feedback.strengths && feedback.strengths.length > 0 && (
+                                    <div className="bg-green-50 dark:bg-green-950/30 rounded-lg p-4 border-l-4 border-green-500">
+                                      <p className="text-sm font-medium mb-2 text-green-900 dark:text-green-100">Strengths:</p>
+                                      <ul className="text-sm text-green-800 dark:text-green-200 space-y-1">
+                                        {feedback.strengths.map((strength: string, idx: number) => (
+                                          <li key={idx} className="flex items-start gap-2">
+                                            <span className="text-green-600 dark:text-green-400 mt-1">✓</span>
+                                            <span>{strength}</span>
+                                          </li>
+                                        ))}
+                                      </ul>
+                                    </div>
+                                  )}
+                                  
+                                  {/* Improvements */}
+                                  {feedback.improvements && feedback.improvements.length > 0 && (
+                                    <div className="bg-amber-50 dark:bg-amber-950/30 rounded-lg p-4 border-l-4 border-amber-500">
+                                      <p className="text-sm font-medium mb-2 text-amber-900 dark:text-amber-100">Areas for Improvement:</p>
+                                      <ul className="text-sm text-amber-800 dark:text-amber-200 space-y-1">
+                                        {feedback.improvements.map((improvement: string, idx: number) => (
+                                          <li key={idx} className="flex items-start gap-2">
+                                            <span className="text-amber-600 dark:text-amber-400 mt-1">→</span>
+                                            <span>{improvement}</span>
+                                          </li>
+                                        ))}
+                                      </ul>
+                                    </div>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                          ) : (
+                            <div className="bg-muted/30 rounded-lg p-4 border-l-4 border-muted">
+                              <p className="text-sm text-muted-foreground italic">
+                                This question was skipped during the Q&A session.
+                              </p>
+                            </div>
+                          )}
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
                 </div>
               ) : (
                 <Card>

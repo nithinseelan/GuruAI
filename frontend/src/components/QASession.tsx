@@ -49,9 +49,13 @@ export const QASession: React.FC<QASessionProps> = ({ sessionId, onComplete }) =
         console.log('Got media stream:', stream);
         mediaStreamRef.current = stream;
         
+        // Try to assign to video element if available, otherwise it will be assigned later
         if (camVideoRef.current) {
           camVideoRef.current.srcObject = stream;
           await camVideoRef.current.play().catch(() => {});
+          console.log('Video element assigned immediately');
+        } else {
+          console.log('Video element not ready yet, will assign later');
         }
         
         setMediaStatus('ready');
@@ -191,14 +195,27 @@ export const QASession: React.FC<QASessionProps> = ({ sessionId, onComplete }) =
     }
   }, [currentQuestionIndex, questions]);
 
-  // Ensure camera stream is maintained across question transitions
+  // Ensure video element gets the stream when it becomes available
   useEffect(() => {
     if (mediaStreamRef.current && camVideoRef.current && mediaStatus === 'ready') {
-      // Re-assign the stream to ensure it's still connected
-      camVideoRef.current.srcObject = mediaStreamRef.current;
-      camVideoRef.current.play().catch(console.error);
+      // Make sure the video element has the stream
+      if (camVideoRef.current.srcObject !== mediaStreamRef.current) {
+        console.log('Assigning stream to video element (delayed)');
+        camVideoRef.current.srcObject = mediaStreamRef.current;
+        camVideoRef.current.play().catch(console.error);
+      }
     }
-  }, [currentQuestionIndex, mediaStatus]);
+  }, [mediaStatus, loading]); // Re-run when media status changes or loading completes
+
+  // Callback to handle video element ref assignment
+  const setVideoRef = useCallback((element: HTMLVideoElement | null) => {
+    camVideoRef.current = element;
+    if (element && mediaStreamRef.current && mediaStatus === 'ready') {
+      console.log('Video element ref set, assigning stream');
+      element.srcObject = mediaStreamRef.current;
+      element.play().catch(console.error);
+    }
+  }, [mediaStatus]);
 
   const speakQuestion = useCallback((question: Question) => {
     if (window.speechSynthesis.speaking) {
@@ -565,181 +582,185 @@ export const QASession: React.FC<QASessionProps> = ({ sessionId, onComplete }) =
         </motion.div>
 
         {/* Main Q&A Card */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={currentQuestionIndex}
-            initial={{ opacity: 0, x: 50 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -50 }}
-            transition={{ duration: 0.3 }}
-          >
-            <Card className="overflow-hidden border-2 border-primary/20">
-              {/* Video Grid - Student and Teacher */}
-              <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 p-4">
-                {/* Student "Video" Box - Like Zoom participant */}
-                <div className="relative bg-gradient-to-br from-primary/10 to-secondary/10 aspect-video flex items-center justify-center rounded-lg">
-                  {/* Student Avatar Circle */}
-                  <div className="w-32 h-32 rounded-full bg-primary flex items-center justify-center text-primary-foreground">
-                    <span className="text-5xl font-bold">
-                      {currentQuestion.agent_name.charAt(0)}
-                    </span>
-                  </div>
-                  
-                  {/* Student Name Tag (bottom left, like Zoom) */}
-                  <div className="absolute bottom-2 left-2 bg-black/70 text-white px-3 py-1 rounded text-sm flex items-center gap-2">
-                    {isSpeaking && (
-                      <Volume2 className="w-4 h-4 animate-pulse text-green-400" />
-                    )}
-                    <span>{currentQuestion.agent_name}</span>
-                    {isSpeaking && <span className="text-green-400">(speaking...)</span>}
-                  </div>
+        <Card className="overflow-hidden border-2 border-primary/20">
+          {/* Video Grid - Student and Teacher (Fixed, outside AnimatePresence) */}
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 p-4">
+            {/* Student "Video" Box - Like Zoom participant */}
+            <div className="relative bg-gradient-to-br from-primary/10 to-secondary/10 aspect-video flex items-center justify-center rounded-lg">
+              {/* Student Avatar Circle */}
+              <div className="w-32 h-32 rounded-full bg-primary flex items-center justify-center text-primary-foreground">
+                <span className="text-5xl font-bold">
+                  {currentQuestion.agent_name.charAt(0)}
+                </span>
+              </div>
+              
+              {/* Student Name Tag (bottom left, like Zoom) */}
+              <div className="absolute bottom-2 left-2 bg-black/70 text-white px-3 py-1 rounded text-sm flex items-center gap-2">
+                {isSpeaking && (
+                  <Volume2 className="w-4 h-4 animate-pulse text-green-400" />
+                )}
+                <span>{currentQuestion.agent_name}</span>
+                {isSpeaking && <span className="text-green-400">(speaking...)</span>}
+              </div>
 
-                  {/* Replay button (top right) */}
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => speakQuestion(currentQuestion)}
-                    disabled={isSpeaking}
-                    className="absolute top-2 right-2 bg-black/50 hover:bg-black/70 text-white"
-                  >
-                    <RotateCcw className="w-4 h-4" />
-                  </Button>
+              {/* Replay button (top right) */}
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => speakQuestion(currentQuestion)}
+                disabled={isSpeaking}
+                className="absolute top-2 right-2 bg-black/50 hover:bg-black/70 text-white"
+              >
+                <RotateCcw className="w-4 h-4" />
+              </Button>
+            </div>
+
+            {/* Teacher Camera */}
+            <div className="relative bg-black rounded-lg aspect-video overflow-hidden">
+              {mediaStatus === 'initializing' && (
+                <div className="absolute inset-0 flex items-center justify-center bg-muted">
+                  <div className="text-center">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-2"></div>
+                    <p className="text-sm text-muted-foreground">Starting camera...</p>
+                  </div>
                 </div>
-
-                {/* Teacher Camera */}
-                <div className="relative bg-black rounded-lg aspect-video overflow-hidden">
-                  {mediaStatus === 'initializing' && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-muted">
-                      <div className="text-center">
-                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-2"></div>
-                        <p className="text-sm text-muted-foreground">Starting camera...</p>
-                      </div>
-                    </div>
-                  )}
+              )}
+              
+              {mediaStatus === 'error' && (
+                <div className="absolute inset-0 flex items-center justify-center bg-muted">
+                  <div className="text-center">
+                    <VideoOff className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
+                    <p className="text-sm text-muted-foreground mb-2">Camera unavailable</p>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={async () => {
+                        setMediaStatus('initializing');
+                        setError(null);
+                        
+                        try {
+                          const stream = await navigator.mediaDevices.getUserMedia({ 
+                            video: true, 
+                            audio: true 
+                          });
+                          
+                          mediaStreamRef.current = stream;
+                          
+                          if (camVideoRef.current) {
+                            camVideoRef.current.srcObject = stream;
+                            await camVideoRef.current.play().catch(() => {});
+                            setMediaStatus('ready');
+                            setVideoOn(true);
+                          }
+                        } catch (err) {
+                          console.error('Retry failed:', err);
+                          setError('Camera retry failed. Please check permissions.');
+                          setMediaStatus('error');
+                        }
+                      }}
+                    >
+                      Retry Camera
+                    </Button>
+                  </div>
+                </div>
+              )}
+              
+              {mediaStatus === 'ready' && (
+                <>
+                  <video
+                    ref={setVideoRef}
+                    autoPlay
+                    playsInline
+                    muted
+                    className={`w-full h-full object-cover transition-opacity duration-300 ${!videoOn ? 'opacity-20' : 'opacity-100'}`}
+                    style={{ 
+                      backgroundColor: '#000',
+                      transform: 'scaleX(-1)' // Mirror the video like a selfie camera
+                    }}
+                    onLoadedMetadata={() => {
+                      console.log('Video metadata loaded');
+                      if (camVideoRef.current) {
+                        console.log('Video dimensions:', camVideoRef.current.videoWidth, 'x', camVideoRef.current.videoHeight);
+                        console.log('Video srcObject:', camVideoRef.current.srcObject);
+                      }
+                    }}
+                    onCanPlay={() => {
+                      console.log('Video can play');
+                    }}
+                    onPlaying={() => {
+                      console.log('Video is playing');
+                    }}
+                    onError={(e) => {
+                      console.error('Video error:', e);
+                      setError('Camera error occurred');
+                    }}
+                    onLoadStart={() => {
+                      console.log('Video load started');
+                    }}
+                    onLoadedData={() => {
+                      console.log('Video data loaded');
+                    }}
+                  />
                   
-                  {mediaStatus === 'error' && (
+                  {!videoOn && (
                     <div className="absolute inset-0 flex items-center justify-center bg-muted">
                       <div className="text-center">
                         <VideoOff className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
-                        <p className="text-sm text-muted-foreground mb-2">Camera unavailable</p>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={async () => {
-                            setMediaStatus('initializing');
-                            setError(null);
-                            
-                            try {
-                              const stream = await navigator.mediaDevices.getUserMedia({ 
-                                video: true, 
-                                audio: true 
-                              });
-                              
-                              mediaStreamRef.current = stream;
-                              
-                              if (camVideoRef.current) {
-                                camVideoRef.current.srcObject = stream;
-                                await camVideoRef.current.play().catch(() => {});
-                                setMediaStatus('ready');
-                                setVideoOn(true);
-                              }
-                            } catch (err) {
-                              console.error('Retry failed:', err);
-                              setError('Camera retry failed. Please check permissions.');
-                              setMediaStatus('error');
-                            }
-                          }}
-                        >
-                          Retry Camera
-                        </Button>
+                        <p className="text-sm text-muted-foreground">Camera off</p>
                       </div>
                     </div>
                   )}
-                  
-                  {mediaStatus === 'ready' && (
-                    <>
-                      <video
-                        ref={camVideoRef}
-                        autoPlay
-                        playsInline
-                        muted
-                        className={`w-full h-full object-cover transition-opacity duration-300 ${!videoOn ? 'opacity-20' : 'opacity-100'}`}
-                        style={{ 
-                          backgroundColor: '#000',
-                          transform: 'scaleX(-1)' // Mirror the video like a selfie camera
-                        }}
-                        onLoadedMetadata={() => {
-                          console.log('Video metadata loaded');
-                          if (camVideoRef.current) {
-                            console.log('Video dimensions:', camVideoRef.current.videoWidth, 'x', camVideoRef.current.videoHeight);
-                          }
-                        }}
-                        onCanPlay={() => {
-                          console.log('Video can play');
-                        }}
-                        onPlaying={() => {
-                          console.log('Video is playing');
-                        }}
-                        onError={(e) => {
-                          console.error('Video error:', e);
-                          setError('Camera error occurred');
-                        }}
-                        onLoadStart={() => {
-                          console.log('Video load started');
-                        }}
-                      />
-                      
-                      {!videoOn && (
-                        <div className="absolute inset-0 flex items-center justify-center bg-muted">
-                          <div className="text-center">
-                            <VideoOff className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
-                            <p className="text-sm text-muted-foreground">Camera off</p>
-                          </div>
-                        </div>
-                      )}
-                    </>
-                  )}
-                  
-                  {/* Teacher Name Tag */}
-                  <div className="absolute bottom-2 left-2 bg-black/70 text-white px-3 py-1 rounded text-sm flex items-center gap-2">
-                    <span>You</span>
-                    {isRecording && (
-                      <div className="flex items-center gap-1">
-                        <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
-                        <span className="text-red-400 text-xs">REC</span>
-                      </div>
-                    )}
-                    {videoOn && mediaStatus === 'ready' && (
-                      <div className="flex items-center gap-1">
-                        <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                        <span className="text-green-400 text-xs">LIVE</span>
-                      </div>
-                    )}
+                </>
+              )}
+              
+              {/* Teacher Name Tag */}
+              <div className="absolute bottom-2 left-2 bg-black/70 text-white px-3 py-1 rounded text-sm flex items-center gap-2">
+                <span>You</span>
+                {isRecording && (
+                  <div className="flex items-center gap-1">
+                    <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
+                    <span className="text-red-400 text-xs">REC</span>
                   </div>
-                  
-                  {/* Camera Controls */}
-                  <div className="absolute top-2 right-2 flex gap-2">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={handleToggleVideo}
-                      className="bg-black/50 hover:bg-black/70 text-white"
-                    >
-                      {videoOn ? <Video className="w-4 h-4" /> : <VideoOff className="w-4 h-4" />}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={handleToggleMute}
-                      className="bg-black/50 hover:bg-black/70 text-white"
-                    >
-                      {muted ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
-                    </Button>
+                )}
+                {videoOn && mediaStatus === 'ready' && (
+                  <div className="flex items-center gap-1">
+                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                    <span className="text-green-400 text-xs">LIVE</span>
                   </div>
-                </div>
+                )}
               </div>
+              
+              {/* Camera Controls */}
+              <div className="absolute top-2 right-2 flex gap-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleToggleVideo}
+                  className="bg-black/50 hover:bg-black/70 text-white"
+                >
+                  {videoOn ? <Video className="w-4 h-4" /> : <VideoOff className="w-4 h-4" />}
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleToggleMute}
+                  className="bg-black/50 hover:bg-black/70 text-white"
+                >
+                  {muted ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+                </Button>
+              </div>
+            </div>
+          </div>
 
-              {/* Question Text */}
+          {/* Question Content (Animated) */}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={currentQuestionIndex}
+              initial={{ opacity: 0, x: 50 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -50 }}
+              transition={{ duration: 0.3 }}
+            >
               <div className="p-6 bg-card">
                 <div className="mb-6">
                   <h3 className="text-lg font-semibold mb-2">Question:</h3>
@@ -821,9 +842,9 @@ export const QASession: React.FC<QASessionProps> = ({ sessionId, onComplete }) =
                   </Button>
                 </div>
               </div>
-            </Card>
-          </motion.div>
-        </AnimatePresence>
+            </motion.div>
+          </AnimatePresence>
+        </Card>
 
         {/* Hint */}
         <motion.div

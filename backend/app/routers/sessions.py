@@ -262,17 +262,38 @@ async def save_qa_answers(
             (current_scores.get("structure_score", 0) or 0)
         ) / 4
         
-        responses_score = qa_evaluation["responses_score"]
+        # Calculate responses score as average of individual question scores, rounded to nearest multiple of 5
+        question_feedback = qa_evaluation.get("question_feedback", [])
+        if question_feedback and len(question_feedback) > 0:
+            # Calculate average of individual question scores
+            individual_scores = [q.get("score", 0) for q in question_feedback if isinstance(q.get("score"), (int, float))]
+            if individual_scores:
+                raw_average = sum(individual_scores) / len(individual_scores)
+                # Round to nearest multiple of 5
+                responses_score = int(round(raw_average / 5) * 5)
+                print(f"📊 Individual Q&A scores: {individual_scores}")
+                print(f"📊 Raw average: {raw_average:.1f}%")
+                print(f"📊 Rounded to multiple of 5: {responses_score}%")
+            else:
+                responses_score = qa_evaluation.get("responses_score", 0)
+                print(f"📊 No valid individual scores found, using overall: {responses_score}%")
+        else:
+            responses_score = qa_evaluation.get("responses_score", 0)
+            print(f"📊 No question feedback found, using overall: {responses_score}%")
         
         # New overall score: 80% original average + 20% responses score
         new_overall_score = int((original_avg * 0.8) + (responses_score * 0.2))
         
-        # Update the database with Q&A answers, responses score, and new overall score
+        # Update the database with Q&A answers, responses score, new overall score, and question feedback
         update_data = {
             "practice_questions": questions_with_answers,
             "responses_score": responses_score,
             "overall_score": new_overall_score
         }
+        
+        # Store question feedback separately for easy access
+        if "question_feedback" in qa_evaluation:
+            update_data["question_feedback"] = qa_evaluation["question_feedback"]
         
         res = sb.table(table_sessions).update(update_data).eq("id", session_id).execute()
         
