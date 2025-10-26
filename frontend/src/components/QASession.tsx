@@ -220,6 +220,17 @@ export const QASession: React.FC<QASessionProps> = ({ sessionId, onComplete }) =
 
   const startRecording = async () => {
     try {
+      // Stop any existing recognition first
+      if (mediaRecorderRef.current) {
+        try {
+          if (typeof mediaRecorderRef.current.stop === 'function') {
+            mediaRecorderRef.current.stop();
+          }
+        } catch (e) {
+          console.log('No active recognition to stop');
+        }
+      }
+      
       // Use Web Speech API directly for real-time transcription
       if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
         const SpeechRecognition = (window as any).webkitSpeechRecognition || (window as any).SpeechRecognition;
@@ -229,56 +240,62 @@ export const QASession: React.FC<QASessionProps> = ({ sessionId, onComplete }) =
         recognition.interimResults = true; // Show interim results
         recognition.lang = 'en-US';
         
-        let fullTranscript = '';
+        // Track all final transcripts separately
+        let allFinalTranscripts: string[] = [];
         
         recognition.onstart = () => {
           setIsRecording(true);
           setError(null);
           setRecordedResponse(''); // Clear previous response
+          allFinalTranscripts = []; // Reset transcripts
           console.log('Speech recognition started');
         };
         
         recognition.onresult = (event: any) => {
           let interimTranscript = '';
-          let finalTranscript = '';
           
-          for (let i = event.resultIndex; i < event.results.length; i++) {
+          // Collect all final results
+          for (let i = 0; i < event.results.length; i++) {
             const transcript = event.results[i][0].transcript;
             if (event.results[i].isFinal) {
-              finalTranscript += transcript;
-            } else {
-              interimTranscript += transcript;
+              // Store final transcripts if not already stored
+              if (!allFinalTranscripts[i]) {
+                allFinalTranscripts[i] = transcript;
+              }
+            } else if (i === event.results.length - 1) {
+              // Only show interim for the latest result
+              interimTranscript = transcript;
             }
           }
           
-          // Update the full transcript
-          fullTranscript = finalTranscript + interimTranscript;
-          setRecordedResponse(fullTranscript);
-          console.log('Transcribed:', fullTranscript);
+          // Combine all final transcripts + current interim
+          const fullTranscript = allFinalTranscripts.filter(Boolean).join(' ') + 
+                                 (interimTranscript ? ' ' + interimTranscript : '');
+          
+          setRecordedResponse(fullTranscript.trim());
+          console.log('Transcribed:', fullTranscript.trim());
         };
         
         recognition.onerror = (event: any) => {
           console.error('Speech recognition error:', event.error);
-          if (event.error !== 'no-speech') {
+          if (event.error !== 'no-speech' && event.error !== 'aborted') {
             setIsRecording(false);
             setError('Speech recognition failed. Please try again.');
           }
         };
         
         recognition.onend = () => {
-          // Don't automatically stop recording - only stop when user clicks stop
-          console.log('Speech recognition ended, but continuing to listen...');
-          if (isRecording) {
-            // Restart recognition to keep listening after a short delay
+          console.log('Speech recognition ended');
+          // Only restart if user hasn't clicked stop
+          if (isRecording && mediaRecorderRef.current === recognition) {
+            console.log('Auto-restarting recognition...');
             setTimeout(() => {
-              if (isRecording) {
+              if (isRecording && mediaRecorderRef.current === recognition) {
                 try {
                   recognition.start();
                 } catch (e) {
                   console.log('Recognition restart failed:', e);
-                  // If restart fails, stop recording
                   setIsRecording(false);
-                  setError('Speech recognition stopped unexpectedly');
                 }
               }
             }, 100);
@@ -301,12 +318,18 @@ export const QASession: React.FC<QASessionProps> = ({ sessionId, onComplete }) =
   };
 
   const stopRecording = () => {
-    if (mediaRecorderRef.current && isRecording) {
-      // Check if it's speech recognition or media recorder
-      if (typeof mediaRecorderRef.current.stop === 'function') {
-        mediaRecorderRef.current.stop();
+    console.log('Stopping recording...');
+    setIsRecording(false); // Set this FIRST to prevent restart
+    
+    if (mediaRecorderRef.current) {
+      try {
+        if (typeof mediaRecorderRef.current.stop === 'function') {
+          mediaRecorderRef.current.stop();
+        }
+      } catch (e) {
+        console.log('Error stopping recognition:', e);
       }
-      setIsRecording(false);
+      mediaRecorderRef.current = null; // Clear the reference
     }
   };
 
@@ -373,6 +396,11 @@ export const QASession: React.FC<QASessionProps> = ({ sessionId, onComplete }) =
     setError(null);
     
     try {
+      // Stop recording if still active
+      if (isRecording) {
+        stopRecording();
+      }
+      
       // Save the answer locally
       const updatedAnswers = {
         ...answers,
@@ -391,6 +419,7 @@ export const QASession: React.FC<QASessionProps> = ({ sessionId, onComplete }) =
       if (currentQuestionIndex < questions.length - 1) {
         setCurrentQuestionIndex(prev => prev + 1);
         setRecordedResponse('');
+        setError(null);
       } else {
         // All questions answered - save to database
         console.log('[QASession] All answers collected, saving to database...');
@@ -427,6 +456,11 @@ export const QASession: React.FC<QASessionProps> = ({ sessionId, onComplete }) =
   };
 
   const skipQuestion = () => {
+    // Stop recording if active
+    if (isRecording) {
+      stopRecording();
+    }
+    
     if (currentQuestionIndex < questions.length - 1) {
       setCurrentQuestionIndex(prev => prev + 1);
       setRecordedResponse('');
