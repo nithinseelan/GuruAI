@@ -297,7 +297,8 @@ class AudioProcessor:
             
             # Create evaluation prompt for overall assessment
             system_prompt = """You are an expert teaching coach evaluating how well a teacher responds to student questions.
-            Analyze the teacher's responses and provide a comprehensive evaluation.
+            IMPORTANT: This is transcribed speech, so ignore punctuation, capitalization, and grammar issues. 
+            Focus ONLY on teaching quality: clarity of explanations, use of examples, engagement, etc.
             
             Provide your analysis as a JSON object with the following structure:
             {
@@ -317,14 +318,14 @@ class AudioProcessor:
                 ]
             }
             
-            Scoring guidelines (0-100):
+            Scoring guidelines (0-100) - IGNORE PUNCTUATION/GRAMMAR:
             - 90-100: Excellent responses - clear, accurate, engaging, well-structured
             - 80-89: Good responses - mostly clear and accurate with minor issues
             - 70-79: Adequate responses - understandable but could be improved
             - 60-69: Below average - unclear or inaccurate in places
             - 0-59: Poor responses - unclear, inaccurate, or unhelpful
             
-            Consider:
+            Focus on:
             - Clarity and accuracy of explanations
             - Use of examples and analogies
             - Engagement and enthusiasm
@@ -332,7 +333,13 @@ class AudioProcessor:
             - Appropriateness for student level
             - Encouragement and positive reinforcement
             - Directness in addressing the question
-            - Use of teaching techniques (Socratic method, scaffolding, etc.)"""
+            - Use of teaching techniques (Socratic method, scaffolding, etc.)
+            
+            DO NOT penalize for:
+            - Missing punctuation
+            - Grammar issues
+            - Capitalization problems
+            - Speech transcription artifacts"""
             
             # Format the Q&A data for analysis
             qa_text = ""
