@@ -47,11 +47,11 @@ export const PerformanceChart = () => {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Performance Over Time</CardTitle>
-          <CardDescription>Loading chart data...</CardDescription>
+        <CardTitle className="font-display font-bold">Performance Over Time</CardTitle>
+        <CardDescription className="font-medium">Loading chart data...</CardDescription>
         </CardHeader>
         <CardContent className="h-[300px] flex items-center justify-center">
-          <p className="text-muted-foreground">Loading...</p>
+          <p className="text-muted-foreground font-medium">Loading...</p>
         </CardContent>
       </Card>
     );
@@ -61,11 +61,11 @@ export const PerformanceChart = () => {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Performance Over Time</CardTitle>
-          <CardDescription>Track your progress across sessions</CardDescription>
+        <CardTitle className="font-display font-bold">Performance Over Time</CardTitle>
+        <CardDescription className="font-medium">Track your progress across sessions</CardDescription>
         </CardHeader>
         <CardContent className="h-[300px] flex items-center justify-center">
-          <p className="text-muted-foreground">
+          <p className="text-muted-foreground font-medium">
             Complete more sessions to see your performance trends
           </p>
         </CardContent>
@@ -76,8 +76,8 @@ export const PerformanceChart = () => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Performance Over Time</CardTitle>
-        <CardDescription>Your score progression across completed sessions</CardDescription>
+        <CardTitle className="font-display font-bold">Performance Over Time</CardTitle>
+        <CardDescription className="font-medium">Your score progression across completed sessions</CardDescription>
       </CardHeader>
       <CardContent>
         <ResponsiveContainer width="100%" height={300}>
@@ -85,19 +85,23 @@ export const PerformanceChart = () => {
             <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
             <XAxis
               dataKey="date"
-              className="text-xs"
+              className="text-xs font-display font-medium"
               stroke="hsl(var(--muted-foreground))"
             />
             <YAxis
               domain={[0, 100]}
-              className="text-xs"
+              className="text-xs font-display font-medium"
               stroke="hsl(var(--muted-foreground))"
             />
             <Tooltip
               contentStyle={{
                 backgroundColor: "hsl(var(--background))",
                 border: "1px solid hsl(var(--border))",
-                borderRadius: "8px",
+                borderRadius: "12px",
+                fontFamily: "Space Grotesk, system-ui, sans-serif",
+                fontWeight: "500",
+                fontSize: "14px",
+                boxShadow: "0 8px 32px -8px hsl(145 35% 45% / 0.18)",
               }}
             />
             <Line

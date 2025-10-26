@@ -178,7 +178,7 @@ const Landing = () => {
               >
                 AI-powered feedback from a student's perspective.
                 <br />
-                <span className="text-foreground font-semibold">
+                <span className="text-foreground font-display font-semibold">
                   Practice, improve, inspire.
                 </span>
               </motion.p>
@@ -280,7 +280,7 @@ const Landing = () => {
                       <h3 className="text-2xl font-display font-bold mb-3 group-hover:text-primary transition-colors">
                         {feature.title}
                       </h3>
-                      <p className="text-muted-foreground leading-relaxed text-lg">
+                      <p className="text-muted-foreground leading-relaxed text-lg font-medium">
                         {feature.description}
                       </p>
                     </div>
@@ -386,7 +386,7 @@ const Landing = () => {
                   <h3 className="text-4xl md:text-5xl font-display font-bold mb-4 tracking-tight">
                     {item.title}
                   </h3>
-                  <p className="text-lg md:text-xl text-muted-foreground leading-relaxed max-w-xl">
+                  <p className="text-lg md:text-xl text-muted-foreground leading-relaxed max-w-xl font-medium">
                     {item.description}
                   </p>
                 </motion.div>

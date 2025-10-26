@@ -1,6 +1,8 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
+import { Eye } from "lucide-react";
 
 interface SessionCardProps {
   session: {
@@ -33,12 +35,12 @@ export const SessionCard = ({ session, onClick }: SessionCardProps) => {
       transition={{ duration: 0.2 }}
     >
       <Card
-        className="cursor-pointer hover:shadow-lg transition-all"
+        className="cursor-pointer hover:shadow-medium transition-all"
         onClick={onClick}
       >
         <CardHeader>
           <div className="flex items-start justify-between">
-            <CardTitle className="text-lg">{session.title}</CardTitle>
+            <CardTitle className="text-lg font-display font-bold">{session.title}</CardTitle>
             <Badge className={getStatusColor(session.status)}>
               {session.status}
             </Badge>
@@ -54,10 +56,26 @@ export const SessionCard = ({ session, onClick }: SessionCardProps) => {
               })}
             </p>
             {session.overall_score !== null && (
-              <div className="text-2xl font-bold text-primary">
+              <div className="text-2xl font-display font-bold text-primary">
                 {session.overall_score}%
               </div>
             )}
+          </div>
+          
+          {/* Review Button */}
+          <div className="mt-4 flex justify-end">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={(e) => {
+                e.stopPropagation();
+                onClick();
+              }}
+              className="rounded-full text-xs"
+            >
+              <Eye className="w-3 h-3 mr-1" />
+              Review
+            </Button>
           </div>
         </CardContent>
       </Card>

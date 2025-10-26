@@ -148,7 +148,7 @@ const Session = () => {
           </div>
           <div className="space-y-2">
             <h2 className="text-2xl font-display font-bold">Processing Your Session</h2>
-            <p className="text-muted-foreground">
+            <p className="text-muted-foreground font-medium">
               Our AI is analyzing your presentation, generating questions, and creating personalized feedback...
             </p>
           </div>
@@ -244,71 +244,71 @@ const Session = () => {
             >
               {/* Instructions Card */}
               <Card className="shadow-medium border-0 bg-gradient-card">
-                <CardHeader className="pb-3">
-                  <CardTitle className="flex items-center gap-2 text-base">
+                <CardHeader className="pb-4">
+                  <CardTitle className="flex items-center gap-2 text-lg font-display font-bold">
                     <Info className="w-5 h-5 text-primary" />
                     How It Works
                   </CardTitle>
-                  <CardDescription className="text-xs font-medium">
+                  <CardDescription className="text-sm font-medium">
                     Follow these steps for a great practice session
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-3">
-                  <div className="flex items-start gap-2.5">
-                    <div className="w-7 h-7 bg-gradient-primary rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0">
+                <CardContent className="space-y-4">
+                  <div className="flex items-start gap-3">
+                    <div className="w-8 h-8 bg-gradient-primary rounded-full flex items-center justify-center text-white text-sm font-display font-bold shrink-0">
                       1
                     </div>
-                    <div className="space-y-0.5">
-                      <h4 className="font-semibold text-xs flex items-center gap-1.5">
-                        <Presentation className="w-3.5 h-3.5" />
+                    <div className="space-y-1">
+                      <h4 className="font-display font-semibold text-sm flex items-center gap-2">
+                        <Presentation className="w-4 h-4" />
                         Set Up Your Materials
                       </h4>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-sm text-muted-foreground font-medium">
                         Upload your slides (PDF) or present without them
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-start gap-2.5">
-                    <div className="w-7 h-7 bg-gradient-primary rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0">
+                  <div className="flex items-start gap-3">
+                    <div className="w-8 h-8 bg-gradient-primary rounded-full flex items-center justify-center text-white text-sm font-display font-bold shrink-0">
                       2
                     </div>
-                    <div className="space-y-0.5">
-                      <h4 className="font-semibold text-xs flex items-center gap-1.5">
-                        <Sparkles className="w-3.5 h-3.5" />
+                    <div className="space-y-1">
+                      <h4 className="font-display font-semibold text-sm flex items-center gap-2">
+                        <Sparkles className="w-4 h-4" />
                         Start Presenting
                       </h4>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-sm text-muted-foreground font-medium">
                         Click "Start Presenting" and teach as you normally would
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-start gap-2.5">
-                    <div className="w-7 h-7 bg-gradient-primary rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0">
+                  <div className="flex items-start gap-3">
+                    <div className="w-8 h-8 bg-gradient-primary rounded-full flex items-center justify-center text-white text-sm font-display font-bold shrink-0">
                       3
                     </div>
-                    <div className="space-y-0.5">
-                      <h4 className="font-semibold text-xs flex items-center gap-1.5">
-                        <MessageSquare className="w-3.5 h-3.5" />
+                    <div className="space-y-1">
+                      <h4 className="font-display font-semibold text-sm flex items-center gap-2">
+                        <MessageSquare className="w-4 h-4" />
                         Answer Questions
                       </h4>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-sm text-muted-foreground font-medium">
                         After your lecture, AI will generate student questions
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-start gap-2.5">
-                    <div className="w-7 h-7 bg-gradient-primary rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0">
+                  <div className="flex items-start gap-3">
+                    <div className="w-8 h-8 bg-gradient-primary rounded-full flex items-center justify-center text-white text-sm font-display font-bold shrink-0">
                       4
                     </div>
-                    <div className="space-y-0.5">
-                      <h4 className="font-semibold text-xs flex items-center gap-1.5">
-                        <CheckCircle2 className="w-3.5 h-3.5" />
+                    <div className="space-y-1">
+                      <h4 className="font-display font-semibold text-sm flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4" />
                         Get Feedback
                       </h4>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-sm text-muted-foreground font-medium">
                         Review AI analysis and scores to improve
                       </p>
                     </div>
@@ -318,31 +318,31 @@ const Session = () => {
 
               {/* Tips Card */}
               <Card className="shadow-medium border-0 bg-gradient-card">
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-base">💡 Pro Tips</CardTitle>
+                <CardHeader className="pb-4">
+                  <CardTitle className="text-lg font-display font-bold">💡 Pro Tips</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-2">
-                  <div className="flex items-start gap-2">
-                    <span className="text-primary text-base shrink-0">→</span>
-                    <p className="text-xs text-muted-foreground">
+                <CardContent className="space-y-3">
+                  <div className="flex items-start gap-3">
+                    <span className="text-primary text-lg shrink-0 mt-0.5">→</span>
+                    <p className="text-sm text-muted-foreground font-medium">
                       Speak clearly and at a natural pace
                     </p>
                   </div>
-                  <div className="flex items-start gap-2">
-                    <span className="text-primary text-base shrink-0">→</span>
-                    <p className="text-xs text-muted-foreground">
+                  <div className="flex items-start gap-3">
+                    <span className="text-primary text-lg shrink-0 mt-0.5">→</span>
+                    <p className="text-sm text-muted-foreground font-medium">
                       Make eye contact with the camera
                     </p>
                   </div>
-                  <div className="flex items-start gap-2">
-                    <span className="text-primary text-base shrink-0">→</span>
-                    <p className="text-xs text-muted-foreground">
+                  <div className="flex items-start gap-3">
+                    <span className="text-primary text-lg shrink-0 mt-0.5">→</span>
+                    <p className="text-sm text-muted-foreground font-medium">
                       Use the arrow keys to navigate slides
                     </p>
                   </div>
-                  <div className="flex items-start gap-2">
-                    <span className="text-primary text-base shrink-0">→</span>
-                    <p className="text-xs text-muted-foreground">
+                  <div className="flex items-start gap-3">
+                    <span className="text-primary text-lg shrink-0 mt-0.5">→</span>
+                    <p className="text-sm text-muted-foreground font-medium">
                       Treat this like a real classroom
                     </p>
                   </div>

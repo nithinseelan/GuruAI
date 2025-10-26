@@ -120,7 +120,7 @@ const NewSession = () => {
                     onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                     required
                   />
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-sm text-muted-foreground font-medium">
                     Give your practice session a descriptive name
                   </p>
                 </div>
@@ -144,7 +144,7 @@ const NewSession = () => {
                     </SelectContent>
                   </Select>
                   {classes.length === 0 && (
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-sm text-muted-foreground font-medium">
                       You haven't created any classes yet.{" "}
                       <button
                         type="button"

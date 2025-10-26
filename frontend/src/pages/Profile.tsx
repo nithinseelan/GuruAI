@@ -151,7 +151,7 @@ const Profile = () => {
                     value={formData.subjects}
                     onChange={(e) => setFormData({ ...formData, subjects: e.target.value })}
                   />
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-sm text-muted-foreground font-medium">
                     Separate multiple subjects with commas
                   </p>
                 </div>

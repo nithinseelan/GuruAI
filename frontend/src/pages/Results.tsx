@@ -114,8 +114,8 @@ const Results = () => {
           {/* Header */}
           <div className="flex items-start justify-between">
             <div>
-              <h1 className="text-3xl font-bold tracking-tight mb-2">Session Results</h1>
-              <p className="text-muted-foreground">{session.title}</p>
+              <h1 className="text-3xl font-display font-bold tracking-tight mb-2">Session Results</h1>
+              <p className="text-muted-foreground font-medium">{session.title}</p>
               <div className="flex items-center gap-3 mt-2">
                 <Badge>Completed</Badge>
                 <span className="text-sm text-muted-foreground">
@@ -140,40 +140,36 @@ const Results = () => {
           </div>
 
           {/* Overall Score */}
-          <Card className="border-2 border-primary/20">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
+          <Card className="border-2 border-primary/20 bg-gradient-to-br from-primary/5 to-accent/5">
+            <CardHeader className="text-center pb-4">
+              <CardTitle className="flex items-center justify-center gap-2 text-xl font-display font-bold">
                 <Award className="w-6 h-6 text-primary" />
                 Overall Performance
               </CardTitle>
             </CardHeader>
-            <CardContent>
-              <div className="flex items-center gap-8">
-                <div>
-                  <div className="text-6xl font-bold text-primary">{session.overall_score}%</div>
-                  <p className="text-sm text-muted-foreground mt-2">Overall Score</p>
+            <CardContent className="text-center">
+              <div className="space-y-6">
+                {/* Main Score Display */}
+                <div className="space-y-2">
+                  <div className="text-8xl font-display font-bold text-primary drop-shadow-sm">
+                    {session.overall_score}%
+                  </div>
+                  <p className="text-lg text-muted-foreground font-medium">
+                    Excellent Teaching Performance
+                  </p>
                 </div>
-                <div className="flex-1 grid grid-cols-2 md:grid-cols-5 gap-4">
-                  <div>
-                    <div className="text-2xl font-bold">{session.clarity_score}%</div>
-                    <p className="text-xs text-muted-foreground">Clarity</p>
-                  </div>
-                  <div>
-                    <div className="text-2xl font-bold">{session.engagement_score}%</div>
-                    <p className="text-xs text-muted-foreground">Engagement</p>
-                  </div>
-                  <div>
-                    <div className="text-2xl font-bold">{session.pacing_score}%</div>
-                    <p className="text-xs text-muted-foreground">Pacing</p>
-                  </div>
-                  <div>
-                    <div className="text-2xl font-bold">{session.structure_score}%</div>
-                    <p className="text-xs text-muted-foreground">Structure</p>
-                  </div>
-                  <div>
-                    <div className="text-2xl font-bold">{session.responses_score || 'N/A'}%</div>
-                    <p className="text-xs text-muted-foreground">Responses</p>
-                  </div>
+
+
+                {/* Performance Message */}
+                <div className="bg-primary/10 rounded-xl p-4 max-w-md mx-auto">
+                  <p className="text-sm text-primary font-medium">
+                    {session.overall_score >= 80 
+                      ? "🎉 Outstanding! You're delivering exceptional teaching."
+                      : session.overall_score >= 60
+                      ? "👍 Great job! You're on the right track with room to grow."
+                      : "💪 Keep practicing! Every session is a step toward improvement."
+                    }
+                  </p>
                 </div>
               </div>
             </CardContent>
@@ -181,7 +177,7 @@ const Results = () => {
 
           {/* Score Breakdown */}
           <div>
-            <h2 className="text-2xl font-bold mb-4">Detailed Scores</h2>
+            <h2 className="text-2xl font-display font-bold mb-4">Detailed Scores</h2>
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
               <ScoreCard
                 title="Clarity"
@@ -410,10 +406,10 @@ const Results = () => {
 
           {/* Action Buttons */}
           <div className="flex gap-3 justify-center pt-4">
-            <Button variant="outline" onClick={() => navigate("/dashboard")}>
+            <Button variant="outline" onClick={() => navigate("/dashboard")} className="rounded-full">
               Back to Dashboard
             </Button>
-            <Button onClick={() => navigate("/session/new")}>
+            <Button onClick={() => navigate("/session/new")} className="rounded-full">
               <PlayCircle className="w-4 h-4 mr-2" />
               Start New Session
             </Button>

@@ -2,7 +2,7 @@ const API_BASE_URL = 'http://localhost:8000';
 
 // Student names for generated questions
 const STUDENT_NAMES = [
-  "Sarah", "Alex", "Jordan", "Emma", "Michael", "Olivia", "Liam", "Sophia"
+  "Nithin", "Kanishk", "Sidkanth", "Shudarth", "Michael", "Bob", "Liam", "Jake"
 ];
 
 export interface QAQuestion {

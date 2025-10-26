@@ -19,13 +19,13 @@ export const ScoreCard = ({ title, score, icon: Icon, description }: ScoreCardPr
   return (
     <Card>
       <CardHeader className="pb-3">
-        <CardTitle className="flex items-center gap-2 text-lg">
+        <CardTitle className="flex items-center gap-2 text-lg font-display font-bold">
           <Icon className="w-5 h-5 text-primary" />
           {title}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        <div className={`text-3xl font-bold ${getScoreColor(score)}`}>
+        <div className={`text-3xl font-display font-bold ${getScoreColor(score)}`}>
           {score}%
         </div>
         <Progress value={score} className="h-2" />

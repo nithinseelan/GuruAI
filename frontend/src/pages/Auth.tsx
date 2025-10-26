@@ -86,13 +86,13 @@ const Auth = () => {
     <div className="min-h-screen bg-gradient-hero flex items-center justify-center p-6">
       <div className="w-full max-w-md animate-scale-in">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
-            <GraduationCap className="w-8 h-8 text-primary" />
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-white/20 backdrop-blur-sm mb-4">
+            <GraduationCap className="w-8 h-8 text-white drop-shadow-md" />
           </div>
-          <h1 className="text-4xl font-display font-bold bg-gradient-primary bg-clip-text text-transparent">
+          <h1 className="text-4xl font-display font-bold text-white drop-shadow-lg">
             Guru AI
           </h1>
-          <p className="text-muted-foreground mt-2 font-medium">Your AI Lecture Coach</p>
+          <p className="text-white/90 mt-2 font-medium drop-shadow-md">Your AI Lecture Coach</p>
         </div>
 
         <Card className="shadow-medium border-border/50 bg-card/95 backdrop-blur">
@@ -186,7 +186,7 @@ const Auth = () => {
           <Button
             variant="ghost"
             onClick={() => navigate("/")}
-            className="text-muted-foreground"
+            className="text-white/80 hover:text-white hover:bg-white/10 rounded-full"
           >
             ← Back to Home
           </Button>

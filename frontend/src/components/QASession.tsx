@@ -217,15 +217,129 @@ export const QASession: React.FC<QASessionProps> = ({ sessionId, onComplete }) =
     }
   }, [mediaStatus]);
 
-  const speakQuestion = useCallback((question: Question) => {
+  const speakQuestion = useCallback(async (question: Question) => {
     if (window.speechSynthesis.speaking) {
       window.speechSynthesis.cancel();
     }
 
-    const utterance = new SpeechSynthesisUtterance(question.question_text);
-    utterance.rate = 0.9;
-    utterance.pitch = 1;
-    utterance.volume = 1;
+    setIsSpeaking(true);
+
+    try {
+      const text = question.question_text;
+      const apiKey = import.meta.env.VITE_ELEVENLABS_API_KEY;
+      
+      console.log('Using ElevenLabs TTS with API key:', apiKey ? 'Present' : 'Missing');
+      
+      if (!apiKey) {
+        throw new Error('ElevenLabs API key not found in environment variables');
+      }
+      
+      // Use ElevenLabs API for high-quality, human-like voice
+      const response = await fetch('https://api.elevenlabs.io/v1/text-to-speech/pNInz6obpgDQGcFmaJgB', {
+        method: 'POST',
+        headers: {
+          'Accept': 'audio/mpeg',
+          'Content-Type': 'application/json',
+          'xi-api-key': apiKey
+        },
+        body: JSON.stringify({
+          text: text,
+          model_id: 'eleven_monolingual_v1',
+          voice_settings: {
+            stability: 0.5,
+            similarity_boost: 0.5,
+            style: 0.0,
+            use_speaker_boost: true
+          }
+        })
+      });
+
+      console.log('ElevenLabs API response status:', response.status);
+
+      if (response.ok) {
+        const audioBlob = await response.blob();
+        const audioUrl = URL.createObjectURL(audioBlob);
+        const audio = new Audio(audioUrl);
+        
+        console.log('Playing ElevenLabs audio, size:', audioBlob.size, 'bytes');
+        
+        audio.onended = () => {
+          console.log('ElevenLabs speech ended');
+          setIsSpeaking(false);
+          URL.revokeObjectURL(audioUrl);
+        };
+        
+        audio.onerror = (error) => {
+          console.error('ElevenLabs speech error:', error);
+          setIsSpeaking(false);
+          URL.revokeObjectURL(audioUrl);
+          // Fallback to Web Speech API
+          fallbackToWebSpeech(text);
+        };
+        
+        await audio.play();
+        console.log('ElevenLabs audio playback started');
+      } else {
+        const errorText = await response.text();
+        console.error('ElevenLabs API error response:', errorText);
+        throw new Error(`ElevenLabs API failed: ${response.status} - ${errorText}`);
+      }
+    } catch (error) {
+      console.warn('ElevenLabs TTS failed, falling back to Web Speech API:', error);
+      fallbackToWebSpeech(question.question_text);
+    }
+  }, []);
+
+  const fallbackToWebSpeech = useCallback((text: string) => {
+    const utterance = new SpeechSynthesisUtterance(text);
+    
+    // Get available voices and select the best available one
+    const voices = window.speechSynthesis.getVoices();
+    let selectedVoice = null;
+    
+    // Prioritize the most natural-sounding voices available
+    const preferredVoices = [
+      'Google UK English Female',
+      'Google UK English Male', 
+      'Google US English Female',
+      'Google US English Male',
+      'Microsoft Zira Desktop - English (United States)',
+      'Microsoft Hazel Desktop - English (Great Britain)',
+      'Microsoft Susan Desktop - English (United States)',
+      'Alex',
+      'Samantha',
+      'Victoria',
+      'Daniel',
+      'Moira',
+      'Karen',
+      'Fiona',
+      'Tessa'
+    ];
+    
+    // Try to find a preferred voice
+    for (const voiceName of preferredVoices) {
+      selectedVoice = voices.find(voice => voice.name.includes(voiceName));
+      if (selectedVoice) break;
+    }
+    
+    // Fallback to any English voice if preferred ones aren't available
+    if (!selectedVoice) {
+      selectedVoice = voices.find(voice => 
+        voice.lang.startsWith('en') && 
+        (voice.name.includes('Female') || voice.name.includes('Male'))
+      );
+    }
+    
+    // Apply voice if found
+    if (selectedVoice) {
+      utterance.voice = selectedVoice;
+    }
+    
+    // Optimize speech parameters for more natural sound
+    utterance.rate = 0.8;         // Slower for more natural pace
+    utterance.pitch = 1.0;         // Neutral pitch
+    utterance.volume = 0.8;        // Comfortable volume
+    utterance.lang = 'en-US';      // Ensure English pronunciation
 
     utterance.onstart = () => setIsSpeaking(true);
     utterance.onend = () => setIsSpeaking(false);
