@@ -88,6 +88,7 @@ export type Database = {
           id: string
           overall_score: number | null
           pacing_score: number | null
+          responses_score: number | null
           status: string
           structure_score: number | null
           student_questions: Json | null
@@ -105,6 +106,7 @@ export type Database = {
           id?: string
           overall_score?: number | null
           pacing_score?: number | null
+          responses_score?: number | null
           status?: string
           structure_score?: number | null
           student_questions?: Json | null
@@ -122,6 +124,7 @@ export type Database = {
           id?: string
           overall_score?: number | null
           pacing_score?: number | null
+          responses_score?: number | null
           status?: string
           structure_score?: number | null
           student_questions?: Json | null

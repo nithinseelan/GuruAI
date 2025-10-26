@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { ArrowLeft, Award, TrendingUp, Clock, Target, Download, Share2, PlayCircle } from "lucide-react";
+import { ArrowLeft, Award, TrendingUp, Clock, Target, Download, Share2, PlayCircle, MessageSquare } from "lucide-react";
 import FloatingHeader from "@/components/FloatingHeader";
 import { ScoreCard } from "@/components/ScoreCard";
 import { QuestionCard } from "@/components/QuestionCard";
@@ -19,6 +19,7 @@ interface SessionData {
   engagement_score: number;
   pacing_score: number;
   structure_score: number;
+  responses_score: number | null;
   feedback_positive: string[];
   feedback_improve: string[];
   student_questions: any;
@@ -142,7 +143,7 @@ const Results = () => {
                   <div className="text-6xl font-bold text-primary">{session.overall_score}%</div>
                   <p className="text-sm text-muted-foreground mt-2">Overall Score</p>
                 </div>
-                <div className="flex-1 grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="flex-1 grid grid-cols-2 md:grid-cols-5 gap-4">
                   <div>
                     <div className="text-2xl font-bold">{session.clarity_score}%</div>
                     <p className="text-xs text-muted-foreground">Clarity</p>
@@ -159,6 +160,10 @@ const Results = () => {
                     <div className="text-2xl font-bold">{session.structure_score}%</div>
                     <p className="text-xs text-muted-foreground">Structure</p>
                   </div>
+                  <div>
+                    <div className="text-2xl font-bold">{session.responses_score || 'N/A'}%</div>
+                    <p className="text-xs text-muted-foreground">Responses</p>
+                  </div>
                 </div>
               </div>
             </CardContent>
@@ -167,7 +172,7 @@ const Results = () => {
           {/* Score Breakdown */}
           <div>
             <h2 className="text-2xl font-bold mb-4">Detailed Scores</h2>
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
               <ScoreCard
                 title="Clarity"
                 score={session.clarity_score}
@@ -191,6 +196,12 @@ const Results = () => {
                 score={session.structure_score}
                 icon={Award}
                 description="Organization of content"
+              />
+              <ScoreCard
+                title="Responses"
+                score={session.responses_score}
+                icon={MessageSquare}
+                description="Quality of Q&A responses"
               />
             </div>
           </div>

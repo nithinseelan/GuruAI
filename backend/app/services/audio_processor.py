@@ -275,6 +275,88 @@ class AudioProcessor:
             print(f"Failed to extract questions: {str(e)}")
             return []
     
+    async def evaluate_qa_responses(self, questions_with_answers: List[Dict[str, Any]]) -> Dict[str, Any]:
+        """
+        Evaluate the quality of teacher responses to student questions
+        
+        Args:
+            questions_with_answers: List of questions with teacher responses
+            
+        Returns:
+            Dictionary containing responses score and feedback
+        """
+        try:
+            if not questions_with_answers or len(questions_with_answers) == 0:
+                return {
+                    "responses_score": 0,
+                    "responses_feedback": ["No Q&A responses to evaluate"],
+                    "responses_strengths": [],
+                    "responses_improvements": ["Complete the Q&A session to receive a responses score"]
+                }
+            
+            # Create evaluation prompt
+            system_prompt = """You are an expert teaching coach evaluating how well a teacher responds to student questions.
+            Analyze the teacher's responses and provide a comprehensive evaluation.
+            
+            Provide your analysis as a JSON object with the following structure:
+            {
+                "responses_score": <number 0-100>,
+                "responses_feedback": [<3-5 specific observations about response quality>],
+                "responses_strengths": [<2-4 specific positive aspects>],
+                "responses_improvements": [<2-4 specific actionable suggestions>]
+            }
+            
+            Scoring guidelines (0-100):
+            - 90-100: Excellent responses - clear, accurate, engaging, well-structured
+            - 80-89: Good responses - mostly clear and accurate with minor issues
+            - 70-79: Adequate responses - understandable but could be improved
+            - 60-69: Below average - unclear or inaccurate in places
+            - 0-59: Poor responses - unclear, inaccurate, or unhelpful
+            
+            Consider:
+            - Clarity and accuracy of explanations
+            - Use of examples and analogies
+            - Engagement and enthusiasm
+            - Structure and organization of responses
+            - Appropriateness for student level
+            - Encouragement and positive reinforcement"""
+            
+            # Format the Q&A data for analysis
+            qa_text = ""
+            for i, qa in enumerate(questions_with_answers, 1):
+                qa_text += f"Question {i}: {qa.get('question', 'N/A')}\n"
+                qa_text += f"Teacher Response: {qa.get('user_answer', 'No response provided')}\n\n"
+            
+            user_prompt = f"Evaluate these teacher responses to student questions:\n\n{qa_text}"
+            
+            response = openai.chat.completions.create(
+                model="gpt-4o-mini",
+                messages=[
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_prompt}
+                ],
+                response_format={"type": "json_object"},
+                temperature=0.7,
+                max_tokens=1500
+            )
+            
+            # Parse the JSON response
+            evaluation = json.loads(response.choices[0].message.content)
+            
+            # Validate the response structure
+            required_keys = ["responses_score", "responses_feedback", "responses_strengths", "responses_improvements"]
+            
+            for key in required_keys:
+                if key not in evaluation:
+                    raise ValueError(f"Missing required key in Q&A evaluation: {key}")
+            
+            return evaluation
+            
+        except json.JSONDecodeError as e:
+            raise Exception(f"Failed to parse Q&A evaluation response: {str(e)}")
+        except Exception as e:
+            raise Exception(f"Q&A evaluation failed: {str(e)}")
+
     async def process_complete_session(self, file_path: str) -> Dict[str, Any]:
         """
         Complete processing pipeline: transcribe + analyze + extract Q&A + generate practice questions

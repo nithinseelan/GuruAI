@@ -220,10 +220,10 @@ async def save_qa_answers(
     authorization: str | None = Header(default=None)
 ) -> Any:
     """
-    Save the user's answers to practice questions
+    Save the user's answers to practice questions and evaluate responses
     
     This endpoint saves what the user said when answering each practice question
-    during the Q&A session.
+    during the Q&A session, then evaluates the quality of responses and updates scores.
     """
     try:
         questions_with_answers = payload.get("questions_with_answers", [])
@@ -236,26 +236,69 @@ async def save_qa_answers(
             token = authorization.split(" ", 1)[1]
             sb.postgrest.auth(token)
         
-        # Update the practice_questions in the database to include user answers
-        res = sb.table(table_sessions).update({
-            "practice_questions": questions_with_answers
-        }).eq("id", session_id).execute()
+        # Evaluate Q&A responses using AI
+        from app.services.audio_processor import AudioProcessor
+        processor = AudioProcessor()
+        
+        print(f"🤖 Evaluating Q&A responses for session {session_id}...")
+        qa_evaluation = await processor.evaluate_qa_responses(questions_with_answers)
+        
+        # Get current session data to calculate new overall score
+        session_data = sb.table(table_sessions).select(
+            "overall_score, clarity_score, engagement_score, pacing_score, structure_score"
+        ).eq("id", session_id).single().execute()
+        
+        if not session_data.data:
+            raise HTTPException(status_code=404, detail="Session not found")
+        
+        # Calculate new overall score (weighted average including responses)
+        # Original scores: clarity, engagement, pacing, structure (25% each)
+        # New calculation: original scores (20% each) + responses (20%)
+        current_scores = session_data.data
+        original_avg = (
+            (current_scores.get("clarity_score", 0) or 0) +
+            (current_scores.get("engagement_score", 0) or 0) +
+            (current_scores.get("pacing_score", 0) or 0) +
+            (current_scores.get("structure_score", 0) or 0)
+        ) / 4
+        
+        responses_score = qa_evaluation["responses_score"]
+        
+        # New overall score: 80% original average + 20% responses score
+        new_overall_score = int((original_avg * 0.8) + (responses_score * 0.2))
+        
+        # Update the database with Q&A answers, responses score, and new overall score
+        update_data = {
+            "practice_questions": questions_with_answers,
+            "responses_score": responses_score,
+            "overall_score": new_overall_score
+        }
+        
+        res = sb.table(table_sessions).update(update_data).eq("id", session_id).execute()
         
         if not res.data:
-            raise HTTPException(status_code=400, detail="Failed to save answers")
+            raise HTTPException(status_code=400, detail="Failed to save answers and update scores")
         
-        print(f"✅ Saved {len(questions_with_answers)} Q&A answers for session {session_id}")
+        print(f"✅ Saved {len(questions_with_answers)} Q&A answers and updated scores for session {session_id}")
+        print(f"📊 Responses Score: {responses_score}% | New Overall Score: {new_overall_score}%")
         
         return {
             "success": True,
-            "message": "Answers saved successfully",
-            "answers_count": len(questions_with_answers)
+            "message": "Answers saved and responses evaluated successfully",
+            "answers_count": len(questions_with_answers),
+            "responses_score": responses_score,
+            "new_overall_score": new_overall_score,
+            "evaluation": {
+                "responses_feedback": qa_evaluation["responses_feedback"],
+                "responses_strengths": qa_evaluation["responses_strengths"],
+                "responses_improvements": qa_evaluation["responses_improvements"]
+            }
         }
         
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to save answers: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to save answers and evaluate responses: {str(e)}")
 
 
 @router.get("/{session_id}/questions")
