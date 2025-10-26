@@ -55,56 +55,21 @@ const QASession = () => {
     if (!id) return;
     
     try {
-      // Update session status to completed and add mock AI feedback
-      const mockFeedback = {
-        overall_score: Math.floor(Math.random() * 30) + 70,
-        clarity_score: Math.floor(Math.random() * 30) + 70,
-        engagement_score: Math.floor(Math.random() * 30) + 70,
-        pacing_score: Math.floor(Math.random() * 30) + 70,
-        structure_score: Math.floor(Math.random() * 30) + 70,
-        feedback_positive: [
-          "Clear explanation of key concepts",
-          "Good use of examples to illustrate points",
-          "Maintained steady pacing throughout",
-          "Effective use of vocal variety",
-          "Handled student questions well",
-        ],
-        feedback_improve: [
-          "Could incorporate more student engagement questions",
-          "Consider adding visual aids for complex topics",
-          "Try to make more eye contact with the camera",
-        ],
-        student_questions: [
-          {
-            question: "Can you explain the concept again in simpler terms?",
-            teacher_answer: "Let me break that down step by step...",
-            ai_review: "Good clarification, provided concrete examples",
-          },
-          {
-            question: "How does this relate to real-world applications?",
-            teacher_answer: "Great question! In real life, you might see this when...",
-            ai_review: "Excellent connection to practical use cases",
-          },
-          {
-            question: "What should I focus on for the test?",
-            teacher_answer: "The main concepts to remember are...",
-            ai_review: "Clear guidance, helped prioritize study topics",
-          },
-        ],
-      };
-
+      // Don't overwrite the real AI feedback!
+      // The session was already processed with real scores during recording
+      // Just update the status to completed
+      
       const { error } = await supabase
         .from("sessions")
         .update({
-          status: "completed",
-          ...mockFeedback,
+          status: "completed"
         })
         .eq("id", id);
 
       if (error) throw error;
 
       toast.success("Session completed!", {
-        description: "Processing your results...",
+        description: "Great job! Viewing your results...",
       });
 
       // Navigate to results page

@@ -1,0 +1,328 @@
+import openai
+from pathlib import Path
+from typing import Dict, Any, List
+import os
+import json
+
+
+class AudioProcessor:
+    """Service for processing audio files with transcription and AI analysis"""
+    
+    def __init__(self):
+        self.openai_key = os.getenv("OPENAI_API_KEY")
+        if not self.openai_key:
+            raise ValueError("OPENAI_API_KEY environment variable not set")
+        openai.api_key = self.openai_key
+    
+    async def transcribe_audio(self, file_path: str) -> Dict[str, Any]:
+        """
+        Transcribe audio using OpenAI Whisper API
+        
+        Args:
+            file_path: Path to the audio file
+            
+        Returns:
+            Dictionary containing transcript text, segments, duration, and language
+        """
+        try:
+            if not os.path.exists(file_path):
+                raise FileNotFoundError(f"Audio file not found: {file_path}")
+            
+            # Convert WebM to MP3 if needed (Whisper works better with common formats)
+            file_to_transcribe = file_path
+            converted_file = None
+            
+            if file_path.lower().endswith('.webm'):
+                import subprocess
+                mp3_path = file_path.replace('.webm', '_converted.mp3')
+                print(f"Converting WebM to MP3 for better compatibility...")
+                
+                try:
+                    result = subprocess.run([
+                        'ffmpeg', '-i', file_path,
+                        '-vn', '-acodec', 'libmp3lame', '-ar', '44100', '-ac', '2', '-ab', '192k',
+                        mp3_path, '-y'
+                    ], capture_output=True, timeout=60, text=True)
+                    
+                    if result.returncode == 0 and os.path.exists(mp3_path):
+                        file_to_transcribe = mp3_path
+                        converted_file = mp3_path
+                        print(f"✅ Conversion successful: {mp3_path}")
+                    else:
+                        print(f"⚠️ Conversion failed, using original file")
+                except Exception as conv_error:
+                    print(f"⚠️ Conversion error: {conv_error}, using original file")
+            
+            with open(file_to_transcribe, "rb") as audio_file:
+                # Use Whisper API for transcription
+                print(f"Transcribing with Whisper API...")
+                transcript = openai.audio.transcriptions.create(
+                    model="whisper-1",
+                    file=audio_file,
+                    response_format="verbose_json"
+                )
+            
+            # Parse response - handle both dict and object responses
+            if isinstance(transcript, dict):
+                result = {
+                    "text": transcript.get("text", ""),
+                    "language": transcript.get("language", "en"),
+                    "duration": transcript.get("duration", 0),
+                    "segments": []
+                }
+                
+                # Extract segments if available
+                if "segments" in transcript:
+                    result["segments"] = [
+                        {
+                            "text": seg.get("text", ""),
+                            "start": seg.get("start", 0),
+                            "end": seg.get("end", 0),
+                        }
+                        for seg in transcript.get("segments", [])
+                    ]
+            else:
+                # Handle object response
+                result = {
+                    "text": getattr(transcript, 'text', ''),
+                    "language": getattr(transcript, 'language', 'en'),
+                    "duration": getattr(transcript, 'duration', 0),
+                    "segments": []
+                }
+                
+                # Extract segments if available
+                if hasattr(transcript, 'segments') and transcript.segments:
+                    result["segments"] = [
+                        {
+                            "text": getattr(seg, 'text', ''),
+                            "start": getattr(seg, 'start', 0),
+                            "end": getattr(seg, 'end', 0),
+                        }
+                        for seg in transcript.segments
+                    ]
+            
+            print(f"✅ Transcription complete: {len(result['text'])} characters")
+            return result
+            
+        except Exception as e:
+            raise Exception(f"Transcription failed: {str(e)}")
+    
+    async def analyze_teaching(self, transcript: str) -> Dict[str, Any]:
+        """
+        Analyze teaching quality using GPT-4
+        
+        Args:
+            transcript: The transcribed text from the teaching session
+            
+        Returns:
+            Dictionary containing scores, strengths, and improvement areas
+        """
+        try:
+            if not transcript or len(transcript.strip()) < 50:
+                raise ValueError("Transcript too short for meaningful analysis")
+            
+            # Create the analysis prompt
+            system_prompt = """You are an expert teaching coach with years of experience evaluating educators. 
+            Analyze the provided teaching transcript and evaluate the teacher's performance.
+            
+            Provide your analysis as a JSON object with the following structure:
+            {
+                "overall_score": <number 0-100>,
+                "clarity_score": <number 0-100>,
+                "engagement_score": <number 0-100>,
+                "pacing_score": <number 0-100>,
+                "structure_score": <number 0-100>,
+                "strengths": [<3-5 specific positive observations>],
+                "improvements": [<3-5 specific actionable suggestions>],
+                "summary": "<brief overall assessment>"
+            }
+            
+            Scoring guidelines:
+            - Clarity (0-100): How clear and understandable the explanations are
+            - Engagement (0-100): How well the teacher engages and maintains interest
+            - Pacing (0-100): Whether the speed and rhythm are appropriate
+            - Structure (0-100): How well-organized and logical the content flow is
+            - Overall (0-100): Weighted average considering all factors
+            
+            Be constructive, specific, and actionable in your feedback."""
+            
+            user_prompt = f"Analyze this teaching transcript:\n\n{transcript}"
+            
+            response = openai.chat.completions.create(
+                model="gpt-4o-mini",  # Using GPT-4o mini for cost effectiveness
+                messages=[
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_prompt}
+                ],
+                response_format={"type": "json_object"},
+                temperature=0.7,
+                max_tokens=2000
+            )
+            
+            # Parse the JSON response
+            analysis = json.loads(response.choices[0].message.content)
+            
+            # Validate the response structure
+            required_keys = ["overall_score", "clarity_score", "engagement_score", 
+                           "pacing_score", "structure_score", "strengths", "improvements"]
+            
+            for key in required_keys:
+                if key not in analysis:
+                    raise ValueError(f"Missing required key in analysis: {key}")
+            
+            return analysis
+            
+        except json.JSONDecodeError as e:
+            raise Exception(f"Failed to parse AI response: {str(e)}")
+        except Exception as e:
+            raise Exception(f"Analysis failed: {str(e)}")
+    
+    async def generate_student_questions(self, transcript: str) -> List[Dict[str, Any]]:
+        """
+        Generate realistic student questions based on the lecture content
+        
+        Args:
+            transcript: The transcribed lecture text
+            
+        Returns:
+            List of student questions in simple, natural language
+        """
+        try:
+            system_prompt = """You are a high school or college student listening to a lecture. 
+            Based on the lecture content, generate exactly 3 realistic questions that a student would naturally ask.
+            
+            Guidelines for questions:
+            - Use simple, conversational language (like a real student would ask)
+            - Questions should show genuine curiosity or confusion about the topic
+            - Mix different types: clarification questions, deeper understanding questions, application questions
+            - Keep questions short and natural (no more than 15-20 words each)
+            - Use phrases like "Can you explain...", "I'm confused about...", "How does this...", "What if..."
+            - Make them sound like a student, not a textbook
+            
+            Return as JSON:
+            {
+                "questions": [
+                    {
+                        "question": "<natural student question>",
+                        "type": "clarification" | "understanding" | "application" | "example",
+                        "difficulty": "basic" | "intermediate" | "advanced"
+                    }
+                ]
+            }"""
+            
+            response = openai.chat.completions.create(
+                model="gpt-4o-mini",
+                messages=[
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": f"Lecture transcript:\n\n{transcript}"}
+                ],
+                response_format={"type": "json_object"},
+                temperature=0.8  # Higher temperature for more natural variation
+            )
+            
+            result = json.loads(response.choices[0].message.content)
+            questions = result.get("questions", [])
+            
+            print(f"✅ Generated {len(questions)} student questions")
+            return questions
+            
+        except Exception as e:
+            print(f"Failed to generate questions: {str(e)}")
+            return []
+    
+    async def extract_student_questions(self, transcript: str, segments: List[Dict]) -> List[Dict[str, Any]]:
+        """
+        Extract and analyze student questions from the transcript
+        
+        Args:
+            transcript: Full transcript text
+            segments: List of transcript segments with timestamps
+            
+        Returns:
+            List of student questions with teacher answers and AI reviews
+        """
+        try:
+            system_prompt = """You are an expert teaching coach. Analyze this transcript and identify any student questions that were asked and answered.
+            
+            For each Q&A pair, provide:
+            {
+                "questions": [
+                    {
+                        "question": "<student question>",
+                        "teacher_answer": "<teacher's response>",
+                        "ai_review": "<your assessment of the answer quality>",
+                        "rating": "excellent" | "good" | "needs improvement"
+                    }
+                ]
+            }
+            
+            If no clear Q&A pairs are found, return {"questions": []}"""
+            
+            response = openai.chat.completions.create(
+                model="gpt-4o-mini",  # Using GPT-4o mini for cost effectiveness
+                messages=[
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": f"Transcript:\n\n{transcript}"}
+                ],
+                response_format={"type": "json_object"},
+                temperature=0.7
+            )
+            
+            result = json.loads(response.choices[0].message.content)
+            return result.get("questions", [])
+            
+        except Exception as e:
+            print(f"Failed to extract questions: {str(e)}")
+            return []
+    
+    async def process_complete_session(self, file_path: str) -> Dict[str, Any]:
+        """
+        Complete processing pipeline: transcribe + analyze + extract Q&A + generate practice questions
+        
+        Args:
+            file_path: Path to the audio file
+            
+        Returns:
+            Complete analysis with all metrics, feedback, and practice questions
+        """
+        try:
+            # Step 1: Transcribe
+            print(f"Transcribing audio from {file_path}...")
+            transcript_data = await self.transcribe_audio(file_path)
+            
+            # Step 2: Analyze teaching quality
+            print("Analyzing teaching quality...")
+            analysis = await self.analyze_teaching(transcript_data["text"])
+            
+            # Step 3: Extract student questions from lecture (if any)
+            print("Extracting student questions from lecture...")
+            questions = await self.extract_student_questions(
+                transcript_data["text"], 
+                transcript_data["segments"]
+            )
+            
+            # Step 4: Generate practice questions for Q&A session
+            print("Generating practice questions for Q&A session...")
+            practice_questions = await self.generate_student_questions(transcript_data["text"])
+            
+            # Combine all results
+            return {
+                "transcript": transcript_data["text"],
+                "transcript_segments": transcript_data["segments"],
+                "language": transcript_data["language"],
+                "duration": transcript_data["duration"],
+                "overall_score": analysis["overall_score"],
+                "clarity_score": analysis["clarity_score"],
+                "engagement_score": analysis["engagement_score"],
+                "pacing_score": analysis["pacing_score"],
+                "structure_score": analysis["structure_score"],
+                "feedback_positive": analysis["strengths"],
+                "feedback_improve": analysis["improvements"],
+                "summary": analysis.get("summary", ""),
+                "student_questions": questions,
+                "practice_questions": practice_questions  # NEW: Questions for Q&A practice
+            }
+            
+        except Exception as e:
+            raise Exception(f"Session processing failed: {str(e)}")
+

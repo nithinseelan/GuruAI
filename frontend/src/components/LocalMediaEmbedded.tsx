@@ -374,6 +374,66 @@ const LocalMediaEmbedded = ({
     }
   };
 
+  // Upload recording to backend
+  const uploadRecording = async (blob: Blob) => {
+    try {
+      const formData = new FormData();
+      formData.append('file', blob, 'recording.webm');
+      formData.append('session_id', sessionId);
+
+      const response = await fetch('http://localhost:8000/api/uploads/upload-recording', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!response.ok) {
+        throw new Error('Upload failed');
+      }
+
+      const result = await response.json();
+      console.log('Upload successful:', result);
+      
+      // Trigger processing
+      await processRecording();
+      
+      return result;
+    } catch (error) {
+      console.error('Upload error:', error);
+      throw error;
+    }
+  };
+
+  // Process recording with AI
+  const processRecording = async () => {
+    try {
+      const response = await fetch(`http://localhost:8000/api/sessions/${sessionId}/process`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('Processing failed');
+      }
+
+      const result = await response.json();
+      console.log('Processing complete:', result);
+      
+      toast.success('AI analysis complete!', {
+        description: 'Your session has been analyzed',
+      });
+      
+      return result;
+    } catch (error) {
+      console.error('Processing error:', error);
+      toast.error('Failed to process recording', {
+        description: 'Please try again or contact support',
+      });
+      throw error;
+    }
+  };
+
   // Stop presenting
   const stopPresenting = async () => {
     try {
@@ -385,7 +445,6 @@ const LocalMediaEmbedded = ({
         recorder.stop();
       });
 
-      // In production, upload the recorded audio to your backend
       const blob = new Blob(recordedChunksRef.current, { type: 'audio/webm' });
       console.log('Recording complete:', blob.size, 'bytes');
       
@@ -395,8 +454,18 @@ const LocalMediaEmbedded = ({
       setStatus('stopped');
       
       toast.success('Presentation ended!', {
-        description: 'Processing your session...',
+        description: 'Uploading and processing your session...',
       });
+      
+      // Upload the recording
+      try {
+        await uploadRecording(blob);
+      } catch (error) {
+        console.error('Failed to upload recording:', error);
+        toast.error('Upload failed', {
+          description: 'Recording saved locally but not uploaded',
+        });
+      }
       
       onPresentationEnd?.();
     } catch (e) {

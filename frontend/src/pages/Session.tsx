@@ -83,52 +83,26 @@ const Session = () => {
     setProcessingResults(true);
     
     try {
-      // Update session status to completed and add mock AI feedback via backend
-      const mockFeedback = {
-        overall_score: Math.floor(Math.random() * 30) + 70,
-        clarity_score: Math.floor(Math.random() * 30) + 70,
-        engagement_score: Math.floor(Math.random() * 30) + 70,
-        pacing_score: Math.floor(Math.random() * 30) + 70,
-        structure_score: Math.floor(Math.random() * 30) + 70,
-        feedback_positive: [
-          "Clear explanation of key concepts",
-          "Good use of examples to illustrate points",
-          "Maintained steady pacing throughout",
-          "Effective use of vocal variety",
-        ],
-        feedback_improve: [
-          "Could incorporate more student engagement questions",
-          "Consider adding visual aids for complex topics",
-          "Try to make more eye contact with the camera",
-        ],
-        student_questions: [
-          {
-            question: "Can you explain the concept again in simpler terms?",
-            teacher_answer: "Let me break that down step by step...",
-            ai_review: "Good clarification, provided concrete examples",
-          },
-          {
-            question: "How does this relate to real-world applications?",
-            teacher_answer: "Great question! In real life, you might see this when...",
-            ai_review: "Excellent connection to practical use cases",
-          },
-          {
-            question: "What should I focus on for the test?",
-            teacher_answer: "The main concepts to remember are...",
-            ai_review: "Clear guidance, helped prioritize study topics",
-          },
-        ],
-      };
-      await updateSessionStatus(id, "completed", mockFeedback as any);
-
+      // Don't add mock feedback - the LocalMediaEmbedded component already
+      // called the /process endpoint which generated real AI analysis!
+      // We just need to wait a moment for it to complete, then navigate to Q&A
+      
       toast.success("Presentation completed!", {
+        description: "AI is processing your session... This may take a moment.",
+      });
+
+      // Give the backend processing a bit more time to complete
+      // The /process endpoint was already called by LocalMediaEmbedded
+      await new Promise(resolve => setTimeout(resolve, 3000));
+
+      toast.success("Processing complete!", {
         description: "Now let's answer some student questions...",
       });
 
       // Navigate to Q&A session
       setTimeout(() => {
         navigate(`/qa/${id}`);
-      }, 1500);
+      }, 1000);
     } catch (error: any) {
       console.error("Failed to complete session:", error);
       toast.error("Failed to complete session");

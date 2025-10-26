@@ -20,6 +20,7 @@ frontend/.env.test.local
 
 # Python / FastAPI
 backend/.venv/
+backend/uploads/
 __pycache__/
 *.py[cod]
 *.pyc
