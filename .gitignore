@@ -11,12 +11,14 @@ dist/
 build/
 .DS_Store
 
-# Frontend env
+# Frontend env - CRITICAL: Never commit these files
 frontend/.env
 frontend/.env.local
 frontend/.env.development.local
 frontend/.env.production.local
 frontend/.env.test.local
+# Allow .env.example files for reference
+!frontend/.env.example
 
 # Python / FastAPI
 backend/.venv/
@@ -39,8 +41,10 @@ venv/
 ENV/
 .venv/
 
-# Backend env
+# Backend env - CRITICAL: Never commit these files
 backend/.env
+# Allow .env.example files for reference
+!backend/.env.example
 
 # IDE / OS
 .vscode/
