@@ -29,6 +29,16 @@ export const SessionCard = ({ session, onClick }: SessionCardProps) => {
     }
   };
 
+  const getScoreColor = (score: number) => {
+    if (score >= 80) {
+      return "text-green-600 dark:text-green-400";
+    } else if (score >= 60) {
+      return "text-yellow-600 dark:text-yellow-400";
+    } else {
+      return "text-red-600 dark:text-red-400";
+    }
+  };
+
   return (
     <motion.div
       whileHover={{ y: -4 }}
@@ -56,7 +66,7 @@ export const SessionCard = ({ session, onClick }: SessionCardProps) => {
               })}
             </p>
             {session.overall_score !== null && (
-              <div className="text-2xl font-display font-bold text-primary">
+              <div className={`text-2xl font-display font-bold ${getScoreColor(session.overall_score)}`}>
                 {session.overall_score}%
               </div>
             )}
